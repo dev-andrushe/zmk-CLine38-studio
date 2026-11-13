@@ -82,6 +82,7 @@ static void reset(void) {
     undecided_hold_tap = NULL;
     last_tapped = (struct last_tapped){INT32_MIN, INT32_MIN};
     config.retro_tap = true;
+    config.flavor = FLAVOR_HOLD_PREFERRED;
     config.hold_behavior_dev = "mo";
     active_layer = held_mod = tap_down = tap_up = other_down = other_up = 0;
     seen_layer = seen_mod = -1;
@@ -145,5 +146,30 @@ int main(void) {
         key(0, false, 5500, 0);
         assert(active_layer == 0 && tap_down == 0);
     }
+    /* Z/Ctrl balanced: rolled letters versus nested Ctrl shortcuts. */
+    for (uint8_t source = 0; source <= 1; ++source) {
+        reset(); config.flavor = FLAVOR_BALANCED;
+        config.hold_behavior_dev = "mod"; lt.param1 = 1;
+        key(0, true, 6000, 0); key(1, true, 6050, source);
+        assert(held_mod == 0 && other_down == 0);
+        key(0, false, 6100, 0); key(1, false, 6150, source);
+        assert(tap_down == 1 && tap_up == 1 && other_down == 1 && other_up == 1);
+        assert(seen_mod == 0 && held_mod == 0);
+
+        reset(); config.flavor = FLAVOR_BALANCED;
+        config.hold_behavior_dev = "mod"; lt.param1 = 1;
+        key(0, true, 7000, 0); key(1, true, 7050, source);
+        key(1, false, 7100, source); key(0, false, 7150, 0);
+        assert(tap_down == 0 && tap_up == 0 && seen_mod == 1 && held_mod == 0);
+        assert(other_down == 1 && other_up == 1);
+
+        reset(); config.flavor = FLAVOR_BALANCED;
+        config.hold_behavior_dev = "mod"; lt.param1 = 1;
+        key(0, true, 8000, 0); timer(8200);
+        key(1, true, 8250, source); key(0, false, 8300, 0);
+        key(1, false, 8350, source);
+        assert(tap_down == 0 && seen_mod == 1 && held_mod == 0);
+    }
+    puts("Balanced Z/Ctrl: rolled zo, nested Ctrl+O and timed Ctrl+O passed");
     puts("Pinned Hold-Tap + event manager: LT1/2/3/7/8, Ctrl/Shift, first key, taps and pointer passed");
 }
