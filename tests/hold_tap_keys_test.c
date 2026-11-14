@@ -29,6 +29,8 @@ static const struct device hold_device = {.config = &config};
 static struct zmk_behavior_binding lt = {.behavior_dev = "lt", .param1 = 3, .param2 = 44};
 static int active_layer, held_mod, tap_down, tap_up, other_down, other_up;
 static int seen_layer, seen_mod;
+static char press_order[16];
+static unsigned press_count;
 
 const struct device *zmk_behavior_get_binding(const char *name) { return &hold_device; }
 int zmk_behavior_invoke_binding(const struct zmk_behavior_binding *binding,
@@ -38,7 +40,7 @@ int zmk_behavior_invoke_binding(const struct zmk_behavior_binding *binding,
     } else if (!strcmp(binding->behavior_dev, "mod")) {
         held_mod = pressed ? binding->param1 : 0;
     } else {
-        if (pressed) { ++tap_down; } else { ++tap_up; }
+        if (pressed) { ++tap_down; press_order[press_count++] = 'z'; } else { ++tap_up; }
     }
     return 0;
 }
@@ -55,6 +57,7 @@ static int keymap_event(const zmk_event_t *event) {
         else { on_hold_tap_binding_released(&lt, binding_event); }
     } else if (ev->state) {
         ++other_down;
+        press_order[press_count++] = 'o';
         seen_layer = active_layer;
         seen_mod = held_mod;
     } else {
@@ -81,11 +84,14 @@ static void reset(void) {
     memset(captured_events, 0, sizeof(captured_events));
     undecided_hold_tap = NULL;
     last_tapped = (struct last_tapped){INT32_MIN, INT32_MIN};
+    test_mt_device.config = NULL;
+    lt.param2 = 44;
     config.retro_tap = true;
     config.flavor = FLAVOR_HOLD_PREFERRED;
     config.hold_behavior_dev = "mo";
     active_layer = held_mod = tap_down = tap_up = other_down = other_up = 0;
     seen_layer = seen_mod = -1;
+    press_count = 0; memset(press_order, 0, sizeof(press_order));
 }
 
 int main(void) {
@@ -148,28 +154,57 @@ int main(void) {
     }
     /* Z/Ctrl balanced: rolled letters versus nested Ctrl shortcuts. */
     for (uint8_t source = 0; source <= 1; ++source) {
-        reset(); config.flavor = FLAVOR_BALANCED;
+        reset(); test_mt_device.config = &config; lt.param2 = Z;
         config.hold_behavior_dev = "mod"; lt.param1 = 1;
         key(0, true, 6000, 0); key(1, true, 6050, source);
         assert(held_mod == 0 && other_down == 0);
         key(0, false, 6100, 0); key(1, false, 6150, source);
         assert(tap_down == 1 && tap_up == 1 && other_down == 1 && other_up == 1);
         assert(seen_mod == 0 && held_mod == 0);
+        assert(press_count == 2 && press_order[0] == 'z' && press_order[1] == 'o');
+        assert(config.flavor == FLAVOR_HOLD_PREFERRED);
 
-        reset(); config.flavor = FLAVOR_BALANCED;
+        reset(); test_mt_device.config = &config; lt.param2 = Z;
         config.hold_behavior_dev = "mod"; lt.param1 = 1;
         key(0, true, 7000, 0); key(1, true, 7050, source);
         key(1, false, 7100, source); key(0, false, 7150, 0);
         assert(tap_down == 0 && tap_up == 0 && seen_mod == 1 && held_mod == 0);
         assert(other_down == 1 && other_up == 1);
 
-        reset(); config.flavor = FLAVOR_BALANCED;
+        reset(); test_mt_device.config = &config; lt.param2 = Z;
         config.hold_behavior_dev = "mod"; lt.param1 = 1;
         key(0, true, 8000, 0); timer(8200);
         key(1, true, 8250, source); key(0, false, 8300, 0);
         key(1, false, 8350, source);
         assert(tap_down == 0 && seen_mod == 1 && held_mod == 0);
     }
-    puts("Balanced Z/Ctrl: rolled zo, nested Ctrl+O and timed Ctrl+O passed");
+    /* Long Z alone retains Retro Tap; pointer movement still commits Ctrl. */
+    reset(); test_mt_device.config = &config; lt.param2 = Z;
+    config.hold_behavior_dev = "mod"; lt.param1 = 1;
+    key(0, true, 9000, 0); timer(9200); key(0, false, 9300, 0);
+    assert(tap_down == 1 && tap_up == 1 && held_mod == 0);
+    reset(); test_mt_device.config = &config; lt.param2 = Z;
+    config.hold_behavior_dev = "mod"; lt.param1 = 1;
+    key(0, true, 10000, 0);
+    cline38_retro_lock(); assert(cline38_retro_commit(10050)); cline38_retro_unlock();
+    assert(held_mod == 1); key(0, false, 10100, 0);
+    assert(held_mod == 0 && tap_down == 0);
+    /* Same standard MT, other tap keys retain immediate modifier activation. */
+    const uint32_t other_taps[] = {4, 44, Z | 0x01000000};
+    for (unsigned i = 0; i < sizeof(other_taps) / sizeof(other_taps[0]); ++i) {
+        reset(); test_mt_device.config = &config; lt.param2 = other_taps[i];
+        config.hold_behavior_dev = "mod"; lt.param1 = 2;
+        key(0, true, 11000, 0); key(1, true, 11050, 1);
+        assert(seen_mod == 2 && tap_down == 0);
+        key(0, false, 11100, 0); key(1, false, 11150, 1);
+        assert(held_mod == 0);
+    }
+    /* A different hold-tap device with a Z tap (LT or Ctrl8) is not overridden. */
+    reset(); lt.param2 = Z; lt.param1 = 3;
+    key(0, true, 12000, 0); key(1, true, 12050, 1);
+    assert(seen_layer == 3 && tap_down == 0);
+    key(0, false, 12100, 0); key(1, false, 12150, 1);
+    assert(active_layer == 0);
+    puts("Standard MT/Z: rolled zo, nested/timed Ctrl+O, Retro Tap, pointer, isolation passed");
     puts("Pinned Hold-Tap + event manager: LT1/2/3/7/8, Ctrl/Shift, first key, taps and pointer passed");
 }

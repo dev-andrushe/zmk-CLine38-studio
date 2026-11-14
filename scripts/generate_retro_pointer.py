@@ -30,6 +30,22 @@ void cline38_retro_unlock(void) { k_mutex_unlock(&cline38_retro_mutex); }
 '''
     for name in ("on_hold_tap_binding_pressed", "on_hold_tap_binding_released"):
         text = replace_once(text, f"static int {name}(", f"static int {name}_impl(")
+    # Only the standard mt device with an exact, unmodified Z tap is overridden.
+    # This also covers Studio-persisted bindings; no keymap rewrite is required.
+    text = replace_once(text, "static void decide_hold_tap(struct active_hold_tap *hold_tap,", '''
+static enum flavor cline38_effective_hold_tap_flavor(const struct active_hold_tap *hold_tap) {
+    if (hold_tap->config == DEVICE_DT_GET(DT_NODELABEL(mt))->config &&
+        hold_tap->param_tap == Z) {
+        return FLAVOR_BALANCED;
+    }
+    return hold_tap->config->flavor;
+}
+
+static void decide_hold_tap(struct active_hold_tap *hold_tap,''')
+    text = replace_once(text, "switch (hold_tap->config->flavor)",
+                        "switch (cline38_effective_hold_tap_flavor(hold_tap))")
+    text = replace_once(text, "flavor_str(hold_tap->config->flavor)",
+                        "flavor_str(cline38_effective_hold_tap_flavor(hold_tap))")
     wrappers = ""
     for name in ("on_hold_tap_binding_pressed", "on_hold_tap_binding_released"):
         wrappers += f'''static int {name}(struct zmk_behavior_binding *binding,
