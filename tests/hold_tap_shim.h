@@ -72,12 +72,6 @@ ZMK_EVENT_DECLARE(zmk_position_state_changed);
 ZMK_EVENT_DECLARE(zmk_keycode_state_changed);
 static inline bool is_mod(uint16_t page, uint32_t key) { return key >= 0xe0 && key <= 0xe7; }
 struct device { const void *config; void *data; };
-/* Model the identity of the standard mt device separately from other hold-taps. */
-static struct device test_mt_device;
-#define DT_NODELABEL(name) name
-#define DEVICE_DT_GET(node) (&test_mt_device)
-#define Z 0x07001d
-
 struct zmk_behavior_binding { char *behavior_dev; uint32_t param1, param2; };
 struct zmk_behavior_binding_event { uint8_t source; uint32_t position; int64_t timestamp; };
 struct behavior_driver_api {

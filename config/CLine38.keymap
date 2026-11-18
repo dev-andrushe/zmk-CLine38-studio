@@ -44,18 +44,6 @@
     };
 
     behaviors {
-        // Z/Ctrl専用。文字入力時のキー重なりでは、先にZを離すとタップにする。
-        mt_z: mod_tap_z_balanced {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Mod-Tap Z (Balanced)";
-            flavor = "balanced";
-            tapping-term-ms = <200>;
-            quick-tap-ms = <0>;
-            retro-tap;
-            bindings = <&kp>, <&kp>;
-        };
-
         ctrl8_hold: ctrl_layer8_hold {
             compatible = "cline38,behavior-ctrl-layer8";
             #binding-cells = <1>;
@@ -101,7 +89,7 @@
             bindings = <
 &kp Q           &kp W     &kp E     &kp R                &kp T                                             &kp Y      &kp U         &kp I       &kp O          &kp P    
 &ctrl8 8 A      &kp S     &kp D     &kp F                &kp G                                             &kp H      &kp J         &kp K       &kp L          &mt RSFT MINUS
-&mt LCTRL Z     &kp X     &kp C     &kp V                &kp B                                             &kp N      &kp M         &kp COMMA   &kp DOT        &mo 3
+&mt LSFT Z      &kp X     &kp C     &kp V                &kp B                                             &kp N      &kp M         &kp COMMA   &kp DOT        &mo 3
                 &kp LGUI  &kp LALT  &lt 2 INT_MUHENKAN   &lt1 1 SPACE   &mt LSFT INT_HENKAN        &kp RET  &kp BSPC                             &kp DEL
             >;
         };
