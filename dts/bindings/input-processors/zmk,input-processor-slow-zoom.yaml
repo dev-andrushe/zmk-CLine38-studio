@@ -1,4 +1,4 @@
-description: Rate-limited Ctrl-wheel zoom, with editable left and right gesture action slots
+description: Rate-limited vertical Ctrl-wheel zoom and continuous horizontal wheel
 compatible: "zmk,input-processor-slow-zoom"
 
 properties:
@@ -10,10 +10,9 @@ properties:
   layer:
     type: int
     required: true
-  bindings:
-    type: phandle-array
-    required: true
-    description: Left and right behaviors (gesture_action slots 6 and 7), in that order
+  horizontal-counts-per-step:
+    type: int
+    default: 8
   counts-per-step:
     type: int
     default: 64
