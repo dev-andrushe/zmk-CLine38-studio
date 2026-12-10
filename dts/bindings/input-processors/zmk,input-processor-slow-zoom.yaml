@@ -1,4 +1,4 @@
-description: Rate-limited vertical Ctrl-wheel zoom and continuous horizontal wheel
+description: Rate-limited Ctrl-wheel zoom, with left and right navigation bindings
 compatible: "zmk,input-processor-slow-zoom"
 
 properties:
@@ -10,9 +10,10 @@ properties:
   layer:
     type: int
     required: true
-  horizontal-counts-per-step:
-    type: int
-    default: 8
+  bindings:
+    type: phandle-array
+    required: true
+    description: Left and right navigation behaviors, in that order
   counts-per-step:
     type: int
     default: 64

@@ -87,17 +87,13 @@ static struct zmk_behavior_binding_event gesture_event(void) {
     return (struct zmk_behavior_binding_event){.position = CLINE38_ZOOM_POSITION, .source = 255,
                                                .timestamp = test_now};
 }
-static void end_test_gesture(void) {
-    ending = true;
-    k_work_reschedule(&finish, K_NO_WAIT);
-}
 static void gesture(bool macro, int code) {
     struct zmk_behavior_binding binding = {.behavior_dev = macro ? "macro" : "kp", .param1 = code};
-    assert(ctrl8_begin());
+    assert(cline38_ctrl8_begin());
     cline38_ctrl8_invoke(&binding, gesture_event(), true);
     advance(test_now + 20);
     cline38_ctrl8_invoke(&binding, gesture_event(), false);
-    end_test_gesture();
+    cline38_ctrl8_end();
     advance(test_now + 200);
 }
 static void clean(void) {
@@ -126,11 +122,11 @@ int main(void) {
     assert(cline38_retro_pending());
     cline38_retro_lock(); assert(cline38_retro_commit(4010)); cline38_retro_unlock();
     assert(layers[8] && mod_counts[0] == 1);
-    for (int code = 0x91; code >= 0x90; --code) { /* LANG2 / LANG1 */
+    for (int code = 0x50; code >= 0x4f; --code) { /* Alt+Left / Alt+Right */
         unsigned before = report_count;
-        gesture(false, code);
+        gesture(false, (4u << 24) | code);
         assert(reports[before].mods == 0 && reports[before].key == 0);
-        assert(reports[before + 1].mods == 0 && reports[before + 1].key == code);
+        assert(reports[before + 1].mods == 4 && reports[before + 1].key == code);
         assert(reports[before + 2].mods == 0 && reports[before + 2].key == 0);
         assert(reports[before + 3].mods == 1 && reports[before + 3].key == 0);
     }
@@ -150,17 +146,17 @@ int main(void) {
     key(0, false, 5700); clean();
     /* Release owner DURING a gesture. Root release never restores its Ctrl.
      * A concurrent ordinary key waits until the complete gesture key-up. */
-    key(0, true, 6000); advance(6200); assert(ctrl8_begin());
+    key(0, true, 6000); advance(6200); assert(cline38_ctrl8_begin());
     struct zmk_behavior_binding lang = {.behavior_dev = "kp", .param1 = 0x90};
     cline38_ctrl8_invoke(&lang, gesture_event(), true);
     key(0, false, 6205); key(1, true, 6206); key(1, false, 6207);
     assert(down_key == 0x90 && deferred_len == 3);
     cline38_ctrl8_invoke(&lang, gesture_event(), false);
-    end_test_gesture(); advance(6230);
+    cline38_ctrl8_end(); advance(6230);
     assert(first_c_mods == 0); clean();
     /* Deferred DYA macro startup: do not restore before its work and queue finish. */
-    key(0, true, 7000); advance(7200); assert(ctrl8_begin());
-    runtime_busy = true; end_test_gesture(); advance(7240);
+    key(0, true, 7000); advance(7200); assert(cline38_ctrl8_begin());
+    runtime_busy = true; cline38_ctrl8_end(); advance(7240);
     assert(transaction && mod_counts[0] == 0);
     runtime_busy = false; advance(7250);
     assert(!transaction && mod_counts[0] == 1);
@@ -171,16 +167,16 @@ int main(void) {
     assert(mod_counts[0] == 0);
     key(0, false, 8210); clean();
     key(0, true, 9000); advance(9200); report_error = -1;
-    assert(!ctrl8_begin() && !transaction && mod_counts[0] == 1);
+    assert(!cline38_ctrl8_begin() && !transaction && mod_counts[0] == 1);
     report_error = 0; key(0, false, 9210); clean();
     /* Never lift Ctrl under an already held shortcut key; replay a key that
      * arrived during the gesture with Ctrl restored before its first report. */
     key(0, true, 10000); key(1, true, 10020);
-    assert(!ctrl8_begin() && mod_counts[0] == 1);
+    assert(!cline38_ctrl8_begin() && mod_counts[0] == 1);
     key(1, false, 10030);
-    assert(ctrl8_begin());
+    assert(cline38_ctrl8_begin());
     key(1, true, 10031); key(1, false, 10032);
-    end_test_gesture(); advance(10040);
+    cline38_ctrl8_end(); advance(10040);
     assert(first_c_mods == 1 && !transaction);
     key(0, false, 10050); clean();
     /* An existing MO8 and another active layer survive ownership release. */
@@ -189,20 +185,6 @@ int main(void) {
     assert(layers[3] && layers[8] && mod_counts[0] == 0);
     layers[3] = layers[8] = false;
     clean();
-    /* A scroll window waits for Ctrl-up, streams until a key arrives, then
-     * restores Ctrl before dispatching that key. Owner release stops output. */
-    key(0, true, 11000); advance(11200);
-    assert(!cline38_ctrl8_scroll_ready(11200) && mod_counts[0] == 0);
-    advance(11239); assert(!cline38_ctrl8_scroll_ready(11239));
-    advance(11240); assert(cline38_ctrl8_scroll_ready(11240));
-    advance(11255); assert(cline38_ctrl8_scroll_ready(11255));
-    key(1, true, 11260); assert(!cline38_ctrl8_scroll_ready(11260));
-    advance(11295); assert(first_c_mods == 1 && down_key == 6);
-    key(1, false, 11300);
-    advance(11310); assert(!cline38_ctrl8_scroll_ready(11310));
-    key(0, false, 11320); assert(!cline38_ctrl8_scroll_ready(11320));
-    advance(11390); clean();
-    assert(cline38_ctrl8_scroll_ready(11400) && !transaction);
-    puts("Ctrl8: A/C/V, no-retro timer, immediate pointer, LANG2/LANG1 report order, independent modifiers,");
+    puts("Ctrl8: A/C/V, no-retro timer, immediate pointer, Alt+Left/Right report order, independent modifiers,");
     puts("queued macro completion, owner release, deferred keys, endpoint change and transport failure passed");
 }

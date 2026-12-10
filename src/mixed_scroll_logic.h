@@ -21,7 +21,7 @@ struct mixed_state {
 };
 
 struct mixed_result {
-    int32_t scroll, horizontal;
+    int32_t scroll;
     int direction; /* -1 left, +1 right, 0 none */
 };
 
@@ -39,10 +39,9 @@ static inline void mixed_reset(struct mixed_state *state) {
  * A vertical stroke stays vertical even if a later sample has large X jitter.
  * A horizontal stroke emits at most once until a real idle gap or layer reset.
  */
-static inline struct mixed_result mixed_motion_step(struct mixed_state *s,
+static inline struct mixed_result mixed_step(struct mixed_state *s,
                                              const struct mixed_config *cfg,
-                                             int32_t dx, int32_t dy, int64_t now,
-                                             bool continuous_horizontal) {
+                                             int32_t dx, int32_t dy, int64_t now) {
     struct mixed_result out = {0};
     if (s->has_motion && now - s->last_motion >= cfg->idle_ms) {
         mixed_reset(s);
@@ -61,11 +60,6 @@ static inline struct mixed_result mixed_motion_step(struct mixed_state *s,
         return out;
     }
 
-    if (continuous_horizontal && s->mode == MIXED_HORIZONTAL) {
-        out.horizontal = dx;
-        return out;
-    }
-
     s->x = mixed_add(s->x, dx);
     s->y = mixed_add(s->y, dy);
     int32_t ax = s->x < 0 ? -s->x : s->x;
@@ -74,14 +68,8 @@ static inline struct mixed_result mixed_motion_step(struct mixed_state *s,
     if (s->mode == MIXED_UNDECIDED) {
         if (ay >= cfg->direction_threshold && ay * 2 >= ax * 3) {
             s->mode = MIXED_VERTICAL;
-        } else if (ax >= (continuous_horizontal ? cfg->direction_threshold :
-                          cfg->gesture_threshold) && ax * 2 >= ay * 3) {
+        } else if (ax >= cfg->gesture_threshold && ax * 2 >= ay * 3) {
             s->mode = MIXED_HORIZONTAL;
-            if (continuous_horizontal) {
-                out.horizontal = s->x;
-                s->x = s->y = 0;
-                return out;
-            }
         } else if (ay >= cfg->diagonal_threshold && ax * 2 < ay * 3) {
             /* Ambiguous diagonals favor scrolling, not browser navigation.
              * Small initial sideways drift must not lock out vertical input. */
@@ -99,10 +87,4 @@ static inline struct mixed_result mixed_motion_step(struct mixed_state *s,
         s->mode = MIXED_FIRED;
     }
     return out;
-}
-
-static inline struct mixed_result mixed_step(struct mixed_state *s,
-                                             const struct mixed_config *cfg,
-                                             int32_t dx, int32_t dy, int64_t now) {
-    return mixed_motion_step(s, cfg, dx, dy, now, false);
 }

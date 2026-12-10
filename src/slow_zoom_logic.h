@@ -3,18 +3,16 @@
 #include "mixed_scroll_logic.h"
 
 struct slow_zoom_config {
-    int32_t counts_per_step, horizontal_counts_per_step;
+    int32_t counts_per_step;
     int64_t min_interval_ms, ctrl_settle_ms;
 };
 struct slow_zoom_state {
     struct mixed_state direction;
-    int32_t frame_x, frame_y, remainder, horizontal_remainder;
+    int32_t frame_x, frame_y, remainder;
     int64_t activated_at, last_emit;
     bool emitted, ctrl_started;
 };
-struct slow_zoom_result { int zoom, horizontal; };
-
-#define SLOW_ZOOM_IDLE_MS 250
+struct slow_zoom_result { int zoom, direction; };
 
 static inline void slow_zoom_reset(struct slow_zoom_state *s, int64_t now) {
     *s = (struct slow_zoom_state){.activated_at = now};
@@ -25,25 +23,20 @@ static inline void slow_zoom_reset(struct slow_zoom_state *s, int64_t now) {
 static inline struct slow_zoom_result
 slow_zoom_step(struct slow_zoom_state *s, const struct slow_zoom_config *cfg,
                int32_t dx, int32_t dy, int64_t now) {
-    static const struct mixed_config direction_cfg = {.direction_threshold = 8, .diagonal_threshold = 24,
-                                                       .idle_ms = SLOW_ZOOM_IDLE_MS};
+    static const struct mixed_config direction_cfg = {8, 100, 24, 250};
     struct slow_zoom_result out = {0};
     if (s->direction.has_motion && now - s->direction.last_motion >= direction_cfg.idle_ms) {
-        s->remainder = s->horizontal_remainder = 0;
+        s->remainder = 0;
         s->ctrl_started = false;
     }
-    struct mixed_result direction = mixed_motion_step(&s->direction, &direction_cfg, dx, dy, now, true);
+    struct mixed_result direction = mixed_step(&s->direction, &direction_cfg, dx, dy, now);
     if (s->direction.mode == MIXED_VERTICAL && !s->ctrl_started) {
         s->activated_at = now;
         s->ctrl_started = true;
     } else if (s->direction.mode != MIXED_VERTICAL) {
         s->ctrl_started = false;
     }
-    if (direction.horizontal) {
-        int32_t total = mixed_add(s->horizontal_remainder, direction.horizontal);
-        out.horizontal = total / cfg->horizontal_counts_per_step;
-        s->horizontal_remainder = total % cfg->horizontal_counts_per_step;
-    }
+    out.direction = direction.direction; /* Same one-shot/rearm rule as LT7. */
     int32_t vertical = direction.scroll;
     if (!vertical) {
         return out;

@@ -15,7 +15,8 @@
         compatible = "zmk,input-processor-slow-zoom";
         #input-processor-cells = <0>;
         layer = <8>;
-        horizontal-counts-per-step = <8>; // 横ホイール1段階の生入力カウント
+        // Layer 8 ignores previously saved Kit actions, such as LANG2/LANG1.
+        bindings = <&kp LA(LEFT)>, <&kp LA(RIGHT)>;
         counts-per-step = <64>; // 通常スクロール初期値1/8の8倍の移動で1段階
         min-interval-ms = <200>;
         ctrl-settle-ms = <40>;
@@ -149,11 +150,11 @@
 &gesture_action {
     reserved-layers = <0 1 2 3 4 5 6>;
     // Group 1の上下スロットは使用しない。左右のみころころKitで変更可能。
-    // レイヤー8の上下左右は専用処理。Group 2に既定のジェスチャーを割り当てない。
+    // Layer 8 uses its own bindings. These Group 2 defaults apply if reassigned.
     // Group 3〜4の初期値は標準プリセットと同一。
     default-bindings =
         <&none>, <&none>, <&kp LA(LEFT)>, <&kp LA(RIGHT)>,
-        <&none>, <&none>, <&none>, <&none>,
+        <&none>, <&none>, <&kp LA(LEFT)>, <&kp LA(RIGHT)>,
         <&kp LC(HOME)>, <&kp LC(END)>, <&kp LA(LEFT)>, <&kp LA(RIGHT)>,
         <&kp LC(Z)>, <&kp LC(Y)>, <&kp LC(C)>, <&kp LC(V)>;
 };
@@ -163,7 +164,7 @@
         display-name = "Group 1: Scroll + Navigation";
     };
     group2 {
-        display-name = "Group 2: Zoom + Horizontal Scroll";
+        display-name = "Group 2: Zoom + Navigation";
     };
 };
 

@@ -21,11 +21,6 @@ LOG_MODULE_REGISTER(cline38_ctrl8, CONFIG_ZMK_LOG_LEVEL);
 /* All entry points run under the existing recursive Retro Tap mutex. Only
  * this behavior owns this explicit Ctrl count; never mask the global Ctrl bit. */
 static bool held, physical_down, ctrl_owned, layer_owned, transaction, ending;
-/* Keyboard and mouse reports have separate BLE work items. Allow time
- * for Ctrl-up before the first mouse report and for the tail to drain. */
-#define CTRL8_SCROLL_GUARD_MS 40
-static bool scroll_transaction;
-static int64_t scroll_ready_at, scroll_finish_at;
 static uint32_t hold_position;
 static uint8_t hold_source;
 static k_tid_t gesture_thread;
@@ -131,11 +126,12 @@ bool cline38_ctrl8_capture(const zmk_event_t *event) {
 static void finish_work(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(finish, finish_work);
 
-static bool ctrl8_begin(void) {
+bool cline38_ctrl8_begin(void) {
     if (transaction || queued_actions() || ordinary_key_down()) { return false; }
     transaction = true;
     ending = false;
-    /* Drop only the count owned by this key. Independent Ctrl stays held. */
+    /* Enqueue Ctrl-up before any gesture key report (same keyboard FIFO on
+     * BLE); an independent physical Ctrl count is deliberately retained. */
     if (send_ctrl(false) < 0) {
         transaction = false;
         send_ctrl(held && physical_down);
@@ -158,48 +154,24 @@ int cline38_ctrl8_invoke(const struct zmk_behavior_binding *binding,
     return ret;
 }
 
-bool cline38_ctrl8_scroll_ready(int64_t now) {
-    /* The caller holds the Retro Tap mutex through mouse report submission. */
-    if (!transaction) {
-        if (!ctrl_owned) {
-            return true; /* MO/LT8: no combined-key Ctrl to isolate. */
-        }
-        if (!ctrl8_begin()) {
-            return false;
-        }
-        now = k_uptime_get(); /* Report submission may itself have waited. */
-        scroll_transaction = ending = true;
-        scroll_ready_at = now + CTRL8_SCROLL_GUARD_MS;
-        scroll_finish_at = scroll_ready_at + CTRL8_SCROLL_GUARD_MS;
-        k_work_reschedule(&finish, K_MSEC(2 * CTRL8_SCROLL_GUARD_MS));
-        return false;
-    }
-    if (!scroll_transaction || !physical_down || deferred_len || now < scroll_ready_at) {
-        return false;
-    }
-    scroll_finish_at = now + CTRL8_SCROLL_GUARD_MS;
-    k_work_reschedule(&finish, K_MSEC(CTRL8_SCROLL_GUARD_MS));
-    return true;
+void cline38_ctrl8_end(void) {
+    ending = true;
+    k_work_reschedule(&finish, K_NO_WAIT);
 }
 
 static void finish_work(struct k_work *work) {
     ARG_UNUSED(work);
     cline38_retro_lock();
     if (!transaction || !ending) { cline38_retro_unlock(); return; }
-    int64_t now = k_uptime_get();
-    if (scroll_transaction && now < scroll_finish_at) {
-        k_work_reschedule(&finish, K_MSEC(scroll_finish_at - now));
-        cline38_retro_unlock();
-        return;
-    }
     if (queued_actions()) {
         k_work_reschedule(&finish, K_MSEC(5));
         cline38_retro_unlock();
         return;
     }
-    /* Restore the modifier before replaying keys, unless its owner was released. */
+    /* Root release and every queued macro release have completed. The owner
+     * may have been physically released while its event was deferred. */
     send_ctrl(held && physical_down);
-    scroll_transaction = transaction = ending = false;
+    transaction = ending = false;
     size_t count = deferred_len;
     deferred_len = 0;
     for (size_t i = 0; i < count; ++i) {
