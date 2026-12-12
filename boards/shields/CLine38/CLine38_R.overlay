@@ -17,8 +17,7 @@
         layer = <8>;
         // Layer 8 ignores previously saved Kit actions, such as LANG2/LANG1.
         bindings = <&kp LA(LEFT)>, <&kp LA(RIGHT)>;
-        counts-per-step = <64>; // 通常スクロール初期値1/8の8倍の移動で1段階
-        min-interval-ms = <200>;
+        scroll-reference = <&scroll_runtime_input_processor>;
         ctrl-settle-ms = <40>;
     };
 

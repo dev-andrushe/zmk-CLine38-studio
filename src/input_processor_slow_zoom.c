@@ -16,6 +16,7 @@
 #include <zmk/events/layer_state_changed.h>
 #include <zmk/hid.h>
 #include <zmk/keymap.h>
+#include <zmk/pointing/input_processor_runtime.h>
 #if IS_ENABLED(CONFIG_CLINE38_RETRO_POINTER)
 #include "retro_pointer.h"
 #endif
@@ -26,7 +27,9 @@ LOG_MODULE_REGISTER(cline38_slow_zoom, CONFIG_ZMK_LOG_LEVEL);
 K_MUTEX_DEFINE(slow_zoom_mutex);
 
 struct slow_zoom_device_config {
-    struct slow_zoom_config rate;
+    const struct device *scroll_reference;
+    uint32_t default_multiplier, default_divisor;
+    int64_t ctrl_settle_ms;
     uint8_t layer;
     struct zmk_behavior_binding left, right;
 };
@@ -204,8 +207,20 @@ static int zoom_handle_event(const struct device *dev, struct input_event *event
     if (event->sync) {
         int32_t x = data->motion.frame_x, y = data->motion.frame_y;
         data->motion.frame_x = data->motion.frame_y = 0;
-        struct slow_zoom_result result = slow_zoom_step(&data->motion, &cfg->rate,
-                                                       -x, -y, k_uptime_get());
+        struct zmk_input_processor_runtime_config reference = {0};
+        zmk_input_processor_runtime_get_config(cfg->scroll_reference, NULL, &reference);
+        struct slow_zoom_config rate = {
+            .multiplier = cfg->default_multiplier,
+            .divisor = cfg->default_divisor,
+            .ctrl_settle_ms = cfg->ctrl_settle_ms,
+            .invert = reference.y_invert,
+        };
+        if (reference.scale_multiplier && reference.scale_divisor) {
+            rate.multiplier = reference.scale_multiplier;
+            rate.divisor = reference.scale_divisor;
+        }
+        struct slow_zoom_result result = slow_zoom_step(&data->motion, &rate, -x, -y,
+                                                       k_uptime_get());
         if (data->motion.direction.mode != MIXED_VERTICAL) {
             zoom_release_ctrl(data); /* Horizontal bindings keep their own modifiers. */
         } else if (!data->ctrl_owned) {
@@ -245,17 +260,18 @@ static int zoom_init(const struct device *dev) {
 
 BUILD_ASSERT(DT_NUM_INST_STATUS_OKAY(DT_DRV_COMPAT) == 1);
 #define ZOOM_INST(n)                                                                               \
-    BUILD_ASSERT(DT_INST_PROP(n, counts_per_step) > 0 && DT_INST_PROP(n, counts_per_step) < 32767);  \
-    BUILD_ASSERT(DT_INST_PROP(n, min_interval_ms) > 0);                                            \
+    BUILD_ASSERT(DT_PROP(DT_INST_PHANDLE(n, scroll_reference), scale_multiplier) > 0); \
+    BUILD_ASSERT(DT_PROP(DT_INST_PHANDLE(n, scroll_reference), scale_divisor) > 0); \
     BUILD_ASSERT(DT_INST_PROP(n, ctrl_settle_ms) >= 0);                                            \
     static struct slow_zoom_device_data zoom_data_##n;                                             \
     static const struct slow_zoom_device_config zoom_config_##n = {                                \
         .layer = DT_INST_PROP(n, layer),                                                           \
         .left = ZMK_KEYMAP_EXTRACT_BINDING(0, DT_DRV_INST(n)),                                     \
         .right = ZMK_KEYMAP_EXTRACT_BINDING(1, DT_DRV_INST(n)),                                    \
-        .rate = {.counts_per_step = DT_INST_PROP(n, counts_per_step),                              \
-                 .min_interval_ms = DT_INST_PROP(n, min_interval_ms),                              \
-                 .ctrl_settle_ms = DT_INST_PROP(n, ctrl_settle_ms)},                               \
+        .scroll_reference = DEVICE_DT_GET(DT_INST_PHANDLE(n, scroll_reference)), \
+        .default_multiplier = DT_PROP(DT_INST_PHANDLE(n, scroll_reference), scale_multiplier), \
+        .default_divisor = DT_PROP(DT_INST_PHANDLE(n, scroll_reference), scale_divisor), \
+        .ctrl_settle_ms = DT_INST_PROP(n, ctrl_settle_ms), \
     };                                                                                            \
     DEVICE_DT_INST_DEFINE(n, zoom_init, NULL, &zoom_data_##n, &zoom_config_##n, POST_KERNEL,          \
                           CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &zoom_api);

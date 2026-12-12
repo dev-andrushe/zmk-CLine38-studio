@@ -1,4 +1,4 @@
-description: Rate-limited Ctrl-wheel zoom, with left and right navigation bindings
+description: Ctrl-wheel zoom at the normal scroll ratio, with left and right navigation bindings
 compatible: "zmk,input-processor-slow-zoom"
 
 properties:
@@ -14,12 +14,10 @@ properties:
     type: phandle-array
     required: true
     description: Left and right navigation behaviors, in that order
-  counts-per-step:
-    type: int
-    default: 64
-  min-interval-ms:
-    type: int
-    default: 200
+  scroll-reference:
+    type: phandle
+    required: true
+    description: Layer 3 scroll processor supplying the runtime ratio and Y inversion
   ctrl-settle-ms:
     type: int
     default: 40
