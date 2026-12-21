@@ -23,12 +23,12 @@ CLine38 キーボードの ZMK ファームウェア（ころころKit・慣性�
 
 ### Runtime Combo 上限
 
-`boards/shields/CLine38/CLine38_R.conf` で最大 20 個に設定しています（デフォルトは 8 個）。
+`boards/shields/CLine38/CLine38_R.conf` で最大 16 個に設定しています（デフォルトは 8 個。上流 `runtime_combo.options` の `ListCombosResponse.combos` `max_count:16` に合わせた安全な上限値）。
 
 ```kconfig
 CONFIG_ZMK_RUNTIME_COMBO=y
 CONFIG_ZMK_RUNTIME_COMBO_STUDIO_RPC=y
-CONFIG_ZMK_RUNTIME_COMBO_MAX_COMBOS=20
+CONFIG_ZMK_RUNTIME_COMBO_MAX_COMBOS=16
 ```
 
 ### ころころKit（ジェスチャー機能）
