@@ -11,7 +11,7 @@ layers:
   - I
   - O
   - P
-  - {t: A, h: LCTRL}
+  - {t: A, h: '&ctrl8_hold 8'}
   - S
   - D
   - F
