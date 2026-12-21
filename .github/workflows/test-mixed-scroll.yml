@@ -4,6 +4,10 @@ on:
     paths: ["src/**", "tests/**", "scripts/**", "cmake/**", "include/**", "CMakeLists.txt", "Kconfig", ".github/workflows/test-mixed-scroll.yml"]
   pull_request:
     paths: ["src/**", "tests/**", "scripts/**", "cmake/**", "include/**", "CMakeLists.txt", "Kconfig", ".github/workflows/test-mixed-scroll.yml"]
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

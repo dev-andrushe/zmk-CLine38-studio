@@ -1,14 +1,12 @@
 name: Deploy Studio to GitHub Pages
 
 on:
-  # Manual-only while the repository is private.
-  # Re-enable the push trigger below when ready to publish via GitHub Pages.
-  # push:
-  #   branches:
-  #     - main
-  #   paths:
-  #     - "studio/**"
-  #     - ".github/workflows/deploy-studio.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "studio/**"
+      - ".github/workflows/deploy-studio.yml"
   workflow_dispatch:
 
 permissions:

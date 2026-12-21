@@ -10,7 +10,7 @@ CLine38 キーボードの ZMK ファームウェア（ころころKit・慣性�
 | `studio/` | DYA Studio（キーマップ / マクロ / コンボ / トラックボール / **ジェスチャー（ころころKit）** / 各種設定の Web 管理ソフト） |
 | `.github/workflows/build.yml` | ファームウェアビルド（GitHub Actions） |
 | `.github/workflows/test-mixed-scroll.yml` | ポインティング・ジェスチャーロジックの回帰テスト（GitHub Actions） |
-| `.github/workflows/deploy-studio.yml` | 管理ソフトの GitHub Pages 公開（現在は Private 運用のため手動実行のみ） |
+| `.github/workflows/deploy-studio.yml` | 管理ソフトの GitHub Pages 公開（GitHub Actions） |
 
 ## ファームウェアのビルドとダウンロード
 
@@ -57,13 +57,12 @@ npm run dev
 - 各グループの上下左右アクション編集（名前付きショートカット選択 or 標準の ZMK ビヘイビア選択）
 - スロットのデフォルト復帰（Reset）
 
-## GitHub Pages での公開手順（将来用）
+## GitHub Pages 公開
 
-現在は Private 運用のため無効化しています（`.github/workflows/deploy-studio.yml` は `workflow_dispatch` のみ）。公開する場合は以下を実施してください：
+`studio/` または `.github/workflows/deploy-studio.yml` を `main` に `push` すると、GitHub Actions で自動デプロイされます（手動実行も可能）。
 
-1. `.github/workflows/deploy-studio.yml` の `push:` トリガーのコメントを解除します。
-2. GitHub リポジトリの **Settings** → **Pages** → **Build and deployment** の **Source** を **GitHub Actions** に変更します。
-3. **Actions** タブから **Deploy Studio to GitHub Pages** を実行します。
+- 公開 URL: `https://dev-andrushe.github.io/zmk-CLine38-studio/`
+- GitHub 設定: **Settings** → **Pages** → **Build and deployment** → **Source**: **GitHub Actions**
 
 ## アップストリームからの更新取り込み
 
