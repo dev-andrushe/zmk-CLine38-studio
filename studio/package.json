@@ -94,8 +94,8 @@
     ]
   },
   "build": {
-    "appId": "works.cormoran.dya-studio",
-    "productName": "DYA Studio",
+    "appId": "io.github.dev-andrushe.cline38-studio",
+    "productName": "CLine38 Studio",
     "directories": {
       "output": "release"
     },

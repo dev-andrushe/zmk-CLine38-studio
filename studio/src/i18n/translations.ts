@@ -9,6 +9,23 @@ export const languageLabels: Record<Language, string> = {
 };
 
 const ja: Record<string, string> = {
+  "Welcome to CLine38 Studio": "CLine38 Studio へようこそ",
+  "CLine38 Studio on GitHub": "CLine38 Studio の GitHub リポジトリ",
+  "CLine38 Studio — Based on": "CLine38 Studio — ベース:",
+  "Features - What you can do with CLine38 Studio":
+    "機能 - CLine38 Studio でできること",
+  "You can customize keymaps, runtime macros, and up to 16 runtime combos.":
+    "キーマップ、ランタイムマクロ、最大 16 個のランタイムコンボをカスタマイズできます。",
+  "You can configure Korokoro Kit trackball gestures, layer assignments, and presets in the Gestures tab.":
+    "ジェスチャータブから、ころころKitのトラックボールジェスチャー、対象レイヤー、プリセットを設定できます。",
+  "CLine38 Keyboard": "CLine38 キーボード",
+  "38-key wireless split keyboard with integrated trackball & Korokoro Kit gestures.":
+    "トラックボール＆ころころKitジェスチャー搭載 38 キー無線分割キーボード。",
+  Repository: "リポジトリ",
+  Firmware: "ファームウェア",
+  "Korokoro Kit": "ころころKit",
+  "Q: Where can I find the CLine38 Studio source code and firmware?":
+    "Q: CLine38 Studio のソースコードとファームウェアはどこにありますか？",
   Gestures: "ジェスチャー",
   "Configure Korokoro Kit trackball gestures, layer assignments, and presets":
     "ころころKitのトラックボールジェスチャー、対象レイヤー、プリセットを設定します",

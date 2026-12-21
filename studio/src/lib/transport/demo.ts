@@ -184,7 +184,7 @@ const maxKeys = LAYOUTS.reduce(
 );
 const DEMO = {
   device: {
-    name: "DYA Keyboard (Demo)",
+    name: "CLine38 (Demo)",
     serialNumber: new Uint8Array([0x44, 0x59, 0x41, 0x44, 0x45, 0x4d, 0x4f]), // "DYADEMO"
   },
   layouts: {

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://studio.dya.cormoran.works/sitemap.xml
+Sitemap: https://dev-andrushe.github.io/zmk-CLine38-studio/sitemap.xml

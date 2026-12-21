@@ -1,26 +1,17 @@
 import {
+  IconArrowsMove,
   IconBook,
   IconBrandGithub,
+  IconCpu,
   IconExternalLink,
-  IconFile,
-  IconBrandX,
-  IconInfoCircle,
   IconNews,
-  IconShoppingCart,
 } from "@tabler/icons-react";
 import type { MouseEvent } from "react";
 
-import DyaDashImg from "../assets/dya-dash/dya-dash.jpeg";
-import DyaDashImg2 from "../assets/dya-dash/dya-dash2.jpeg";
-import DyaDashImg3 from "../assets/dya-dash/dya-dash3.jpeg";
-import DyaDashImg4 from "../assets/dya-dash/dya-dash4.jpeg";
-
-const DyaDashImages = [DyaDashImg, DyaDashImg2, DyaDashImg3, DyaDashImg4];
-
-import DYA2Img from "../assets/dya2/dya2.jpeg";
+import cline38HeroImg from "../assets/cline38/cline38-hero.png";
+import cline38DetailImg from "../assets/cline38/cline38-detail.png";
 import { useLanguage } from "../hooks/useLanguage";
 import { withBasePath } from "../hooks/useUrlTab";
-import DYA2Img2 from "../assets/dya2/dya2-2.jpeg";
 import {
   CHANGE_CATEGORIES,
   getLatestRelease,
@@ -29,14 +20,10 @@ import {
   localizeText,
 } from "../i18n/releaseNotes";
 
-const Dya2Images = [DYA2Img, DYA2Img2];
-
-const xShareContents = {
-  title: encodeURIComponent("DYA Studio for DYA & ZMK Keyboards"),
-  link: encodeURIComponent("https://studio.dya.cormoran.works"),
-  tags: "dya_studio,dy_kbd",
-};
-const xShareUrl = `https://twitter.com/intent/tweet?text=${xShareContents.title}&url=${xShareContents.link}&hashtags=${xShareContents.tags}`;
+const CLine38Images = [
+  { src: cline38HeroImg, alt: "CLine38" },
+  { src: cline38DetailImg, alt: "CLine38 Trackball Detail" },
+];
 
 function navigateWithinApp(event: MouseEvent<HTMLAnchorElement>, path: string) {
   if (
@@ -66,21 +53,12 @@ export function HomePage() {
           <div className="flex items-center gap-3 flex-1">
             <div className="flex-1">
               <h1 className="text-xl font-medium text-[var(--color-text)] text-center tablet:text-left">
-                {t("Welcome to DYA Studio")}
+                {t("Welcome to CLine38 Studio")}
               </h1>
               <p className="page-header-description text-sm text-[var(--color-text-muted)] mt-1">
                 {language === "ja" ? (
                   <>
-                    DYA Studio は{" "}
-                    <a
-                      href="https://x.com/cormoran707"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
-                    >
-                      cormoran707
-                    </a>{" "}
-                    が設計した DYA キーボードシリーズ向けの、もう一つの{" "}
+                    CLine38 Studio は CLine38 キーボード向けの統合{" "}
                     <a
                       href="https://zmk.studio/"
                       target="_blank"
@@ -89,11 +67,29 @@ export function HomePage() {
                     >
                       ZMK Studio
                     </a>{" "}
-                    です
+                    です（
+                    <a
+                      href="https://github.com/cormoran/dya-studio"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-0.5"
+                    >
+                      DYA Studio
+                    </a>
+                    ・
+                    <a
+                      href="https://github.com/jpttm/zmk-feature-gesture-action"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-0.5"
+                    >
+                      ころころKit
+                    </a>{" "}
+                    ベース）。
                   </>
                 ) : (
                   <>
-                    DYA Studio is yet another{" "}
+                    CLine38 Studio is a dedicated{" "}
                     <a
                       href="https://zmk.studio/"
                       target="_blank"
@@ -102,15 +98,25 @@ export function HomePage() {
                     >
                       ZMK Studio
                     </a>{" "}
-                    for DYA keyboard series, designed by{" "}
+                    web configurator for the CLine38 keyboard, built on{" "}
                     <a
-                      href="https://x.com/cormoran707"
+                      href="https://github.com/cormoran/dya-studio"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
+                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-0.5"
                     >
-                      cormoran707
+                      DYA Studio
+                    </a>{" "}
+                    and{" "}
+                    <a
+                      href="https://github.com/jpttm/zmk-feature-gesture-action"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-0.5"
+                    >
+                      Korokoro Kit
                     </a>
+                    .
                   </>
                 )}
               </p>
@@ -118,34 +124,33 @@ export function HomePage() {
           </div>
           <div className="ml-auto">
             <a
-              href={xShareUrl}
+              href="https://github.com/dev-andrushe/zmk-CLine38-studio"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center px-3 py-1 rounded bg-[var(--color-electric)] text-white hover:bg-[var(--color-neon)] transition-colors text-xs font-semibold"
-              aria-label={t("Share on X")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-electric)] text-white hover:bg-[var(--color-neon)] transition-colors text-xs font-semibold"
+              aria-label={t("CLine38 Studio on GitHub")}
             >
-              {t("Share on X")} <IconBrandX size={16} className="ml-1" />
+              <IconBrandGithub size={16} />
+              GitHub
             </a>
           </div>
-        </div>
-        <div className="mb-4 text-xs text-[var(--color-text-muted)] flex items-center gap-1">
-          <IconInfoCircle size={14} /> {t("DYA is pronounced dai-a.")}
-        </div>
-        <div className="mb-4 text-xs text-[var(--color-text-muted)] flex items-center gap-1">
-          <IconInfoCircle size={14} />{" "}
-          {t("cormoran is pronounced cormoran [kˈɔɚm(ə)rən].")}
         </div>
 
         {/* Guide */}
         <div className="glass-card p-6 mb-6">
           <h2 className="text-sm font-medium text-[var(--color-text-secondary)] mb-4">
-            {t("Features - What you can do with DYA Studio")}
+            {t("Features - What you can do with CLine38 Studio")}
           </h2>
           <div className="text-sm text-[var(--color-text-muted)] space-y-4">
             <ul className="list-disc list-outside space-y-2 pl-5">
               <li>
                 {t(
-                  "You can customize keymaps with a slightly easier UI, equivalent to ZMK Studio.",
+                  "You can customize keymaps, runtime macros, and up to 16 runtime combos.",
+                )}
+              </li>
+              <li>
+                {t(
+                  "You can configure Korokoro Kit trackball gestures, layer assignments, and presets in the Gestures tab.",
                 )}
               </li>
               <li>
@@ -171,128 +176,64 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* DYA Keyboards Section */}
+        {/* CLine38 Hardware Card */}
         <div className="glass-card p-6 mb-6">
           <h2 className="text-sm font-medium text-[var(--color-text-secondary)] mb-4">
-            {t("DYA Keyboard series")}
-            <a
-              href="https://x.com/intent/tweet?hashtags=dya_kbd"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline text-xs text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
-            >
-              #dya_kbd
-            </a>
+            {t("CLine38 Keyboard")}
           </h2>
           <div className="space-y-3">
-            {/* DYA Dash */}
             <div className="flex items-center justify-between p-4 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] group flex-col sm:flex-row">
               <div className="flex flex-col flex-1 w-full">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-2">
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 flex-wrap">
                     <p className="text-sm font-medium text-[var(--color-text-secondary)]">
-                      DYA Dash
-                    </p>
-                    <span className="text-xs text-[var(--color-text-muted)]">
-                      {t("40% Split keyboard for mobile use.")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 sm:ml-auto">
-                    <a
-                      href="https://github.com/cormoran/dya-dash-keyboard"
-                      target="_blank"
-                      className="flex items-center gap-1 underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors"
-                    >
-                      <IconBrandGithub size={16} />
-                      {t("Design")}
-                    </a>
-                    <a
-                      href="https://cormoran707.booth.pm/items/6913095"
-                      target="_blank"
-                      className="flex items-center gap-1 underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors"
-                    >
-                      <IconShoppingCart size={16} />
-                      {t("Buy")}
-                    </a>
-                    <a
-                      href="https://cormoran.github.io/dya-dash-keyboard/"
-                      target="_blank"
-                      className="flex items-center gap-1 underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors"
-                    >
-                      <IconFile size={16} />
-                      {t("Docs")}
-                    </a>
-                  </div>
-                </div>
-                <div className="home-product-gallery mt-2 overflow-x-auto">
-                  <div className="flex gap-4">
-                    {DyaDashImages.map((src, index) => (
-                      <img
-                        key={index}
-                        src={src}
-                        width="256"
-                        alt="DYA Dash"
-                        className="max-w-full h-auto rounded flex-shrink-0"
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* DYA2 */}
-            <div className="flex items-center justify-between p-4 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] group flex-col sm:flex-row">
-              <div className="flex flex-col flex-1 w-full">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-2">
-                  <div className="flex items-center gap-4">
-                    <p className="text-sm font-medium text-[var(--color-text-secondary)]">
-                      DYA2
+                      CLine38
                     </p>
                     <span className="text-xs text-[var(--color-text-muted)]">
                       {t(
-                        "Next generation DYA keyboard, 60% split, standard row-staggered layout.",
+                        "38-key wireless split keyboard with integrated trackball & Korokoro Kit gestures.",
                       )}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 sm:ml-auto">
+                  <div className="flex items-center gap-3 sm:ml-auto flex-wrap text-xs">
                     <a
-                      href="https://github.com/cormoran/dya2-keyboard"
+                      href="https://github.com/dev-andrushe/zmk-CLine38-studio"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1 underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors"
                     >
                       <IconBrandGithub size={16} />
-                      {t("Design")}
+                      {t("Repository")}
                     </a>
                     <a
-                      href="https://cormoran707.booth.pm/items/7627440"
+                      href="https://github.com/dev-andrushe/zmk-CLine38-studio/actions/workflows/build.yml"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1 underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors"
                     >
-                      <IconShoppingCart size={16} />
-                      {t("Buy")}
+                      <IconCpu size={16} />
+                      {t("Firmware")}
                     </a>
                     <a
-                      href="https://cormoran.github.io/dya2-keyboard/"
+                      href="https://github.com/jpttm/zmk-feature-gesture-action"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1 underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors"
                     >
-                      <IconFile size={16} />
-                      {t("Docs")}
+                      <IconArrowsMove size={16} />
+                      {t("Korokoro Kit")}
                     </a>
                   </div>
                 </div>
                 <div className="home-product-gallery mt-2 overflow-x-auto">
                   <div className="flex gap-4">
-                    {Dya2Images.map((src, index) => (
+                    {CLine38Images.map(({ src, alt }) => (
                       <img
-                        key={index}
+                        key={alt}
                         src={src}
-                        width="256"
-                        alt="DYA2"
-                        className="max-w-full h-auto rounded flex-shrink-0"
+                        width="320"
+                        alt={alt}
+                        className="max-w-full h-auto rounded-lg flex-shrink-0 object-cover border border-[var(--color-border)]"
                       />
                     ))}
                   </div>
@@ -489,55 +430,52 @@ export function HomePage() {
             </div>
             <div>
               <p className="font-medium text-[var(--color-text)] mb-1">
-                {t("Q: Can I get source code of DYA Studio?")}
+                {t("Q: Where can I find the CLine38 Studio source code and firmware?")}
               </p>
               <p className="text-sm text-[var(--color-text-muted)]">
                 {language === "ja" ? (
                   <>
-                    A: はい、DYA Studio
-                    はオープンソースになりました。ソースコードは{" "}
+                    A: ファームウェアと管理ソフトは{" "}
+                    <a
+                      href="https://github.com/dev-andrushe/zmk-CLine38-studio"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
+                    >
+                      dev-andrushe/zmk-CLine38-studio
+                    </a>{" "}
+                    でまとめて管理しています。本ソフトは{" "}
                     <a
                       href="https://github.com/cormoran/dya-studio"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
                     >
-                      GitHub
+                      cormoran/dya-studio
                     </a>{" "}
-                    で公開しています。フィードバックや機能要望がある場合は、X で{" "}
-                    <a
-                      href="https://x.com/intent/tweet?hashtags=dya_studio"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
-                    >
-                      #dya_studio
-                    </a>{" "}
-                    ハッシュタグを付けて投稿してください。
+                    をベースにしています。
                   </>
                 ) : (
                   <>
-                    A: Yes, DYA Studio is now open source. You can find the
-                    source code on{" "}
+                    A: Both firmware and web UI are managed in{" "}
+                    <a
+                      href="https://github.com/dev-andrushe/zmk-CLine38-studio"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
+                    >
+                      dev-andrushe/zmk-CLine38-studio
+                    </a>
+                    , based on{" "}
                     <a
                       href="https://github.com/cormoran/dya-studio"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
                     >
-                      GitHub
+                      cormoran/dya-studio
                     </a>
-                    . If you have feedback or feature request, please complaint
-                    on X with{" "}
-                    <a
-                      href="https://x.com/intent/tweet?hashtags=dya_studio"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline text-[var(--color-electric)] hover:text-[var(--color-neon)] transition-colors mx-1"
-                    >
-                      #dya_studio
-                    </a>{" "}
-                    hashtag.
+                    .
                   </>
                 )}
               </p>

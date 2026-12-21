@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IconPlugConnectedX } from "@tabler/icons-react";
-import DyaLogo from "../assets/dya.svg?react";
+import CLine38Logo from "../assets/cline38-logo.svg?react";
 import { ThemeSelect } from "../components/ThemeSelect";
 import { useLanguage } from "../hooks/useLanguage";
 import type { ConnectionMethod } from "../components/DeviceConnection";
@@ -48,10 +48,10 @@ export function AppLayout({
         )}
         {/* Logo & Brand */}
         <div className="app-header-brand flex items-center gap-4">
-          <DyaLogo className="w-8 h-8 [&_polygon]:fill-[var(--color-text)]" />
+          <CLine38Logo className="w-8 h-8" />
           <div className="hidden sm:flex items-center gap-2">
             <span className="text-lg font-light tracking-widest text-[var(--color-text)]">
-              DYA
+              CLine38
             </span>
             <span className="text-xs font-light tracking-wider text-[var(--color-text-muted)] uppercase pt-1">
               Studio

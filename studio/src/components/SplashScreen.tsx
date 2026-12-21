@@ -12,9 +12,9 @@ import { getCurrentVersion } from "../i18n/releaseNotes";
 import { EditorTooltip } from "./EditorTooltip";
 import { connectionErrorMessage } from "../lib/connectionError";
 import { useTheme } from "../hooks/useTheme";
+import CLine38Logo from "../assets/cline38-logo.svg?react";
 import githubMarkBlack from "../assets/github/GitHub_Invertocat_Black.svg";
 import githubMarkWhite from "../assets/github/GitHub_Invertocat_White.svg";
-import maintainerAvatar from "../assets/maintainer/cormoran707.jpg";
 
 interface SplashScreenProps {
   onConnect: (method: ConnectionMethod) => void;
@@ -172,8 +172,9 @@ export function SplashScreen({
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0.5 }}
         >
-          <h1 className="text-4xl font-light tracking-[0.3em] text-[var(--color-text)]">
-            DYA
+          <CLine38Logo className="w-16 h-16 mb-2" />
+          <h1 className="text-4xl font-light tracking-[0.22em] text-[var(--color-text)]">
+            CLine38
           </h1>
           <p className="text-sm font-light tracking-[0.2em] text-[var(--color-text-muted)] uppercase">
             Studio
@@ -344,12 +345,12 @@ export function SplashScreen({
         animate={{ opacity: 1 }}
         transition={{ delay: 1 }}
       >
-        <EditorTooltip content="https://github.com/cormoran/dya-studio">
+        <EditorTooltip content="https://github.com/dev-andrushe/zmk-CLine38-studio">
           <a
-            href="https://github.com/cormoran/dya-studio"
+            href="https://github.com/dev-andrushe/zmk-CLine38-studio"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={t("DYA Studio on GitHub")}
+            aria-label={t("CLine38 Studio on GitHub")}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:opacity-80 transition-opacity"
           >
             <img
@@ -363,7 +364,16 @@ export function SplashScreen({
           </a>
         </EditorTooltip>
         <p>
-          {t("DYA Studio is maintained by")}
+          {t("CLine38 Studio — Based on")}
+          <a
+            href="https://github.com/cormoran/dya-studio"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline mx-1"
+          >
+            DYA Studio
+          </a>
+          by
           <a
             href="https://x.com/cormoran707"
             target="_blank"
@@ -375,6 +385,15 @@ export function SplashScreen({
           <br />
           {t("Special thanks to")}
           <a
+            href="https://github.com/jpttm/zmk-feature-gesture-action"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline mx-1"
+          >
+            Korokoro Kit
+          </a>
+          &amp;
+          <a
             href="https://zmk.dev"
             target="_blank"
             rel="noopener noreferrer"
@@ -384,24 +403,6 @@ export function SplashScreen({
           </a>
           .
         </p>
-        <EditorTooltip content="https://x.com/cormoran707">
-          <a
-            href="https://x.com/cormoran707"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="@cormoran707 on X"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:opacity-80 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-electric)]"
-          >
-            <img
-              src={maintainerAvatar}
-              width={24}
-              height={24}
-              className="rounded-full object-cover"
-              alt=""
-              aria-hidden="true"
-            />
-          </a>
-        </EditorTooltip>
       </motion.div>
 
       {/* Connection Notice Dialog */}

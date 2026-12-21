@@ -7,25 +7,32 @@ describe("HomePage", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it("links DYA2 to its published design, store, and documentation", () => {
+  it("shows the CLine38 hardware card with repository, firmware, and Korokoro Kit links", () => {
     render(<HomePage />);
 
-    const dya2Heading = screen.getByText("DYA2");
-    const dya2Card = dya2Heading.closest(".group");
-    expect(dya2Card).not.toBeNull();
+    const heading = screen.getByText("CLine38");
+    const card = heading.closest(".group");
+    expect(card).not.toBeNull();
 
     expect(
-      within(dya2Card!).getByRole("link", { name: "Design" }),
-    ).toHaveAttribute("href", "https://github.com/cormoran/dya2-keyboard");
+      within(card!).getByRole("link", { name: "Repository" }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/dev-andrushe/zmk-CLine38-studio",
+    );
     expect(
-      within(dya2Card!).getByRole("link", { name: "Buy" }),
-    ).toHaveAttribute("href", "https://cormoran707.booth.pm/items/7627440");
+      within(card!).getByRole("link", { name: "Firmware" }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/dev-andrushe/zmk-CLine38-studio/actions/workflows/build.yml",
+    );
     expect(
-      within(dya2Card!).getByRole("link", { name: "Docs" }),
-    ).toHaveAttribute("href", "https://cormoran.github.io/dya2-keyboard/");
-    expect(
-      within(dya2Card!).queryByText("Coming Soon"),
-    ).not.toBeInTheDocument();
+      within(card!).getByRole("link", { name: "Korokoro Kit" }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/jpttm/zmk-feature-gesture-action",
+    );
+    expect(within(card!).getByAltText("CLine38")).toBeInTheDocument();
   });
 
   it("links to both keyboard developer guides", () => {

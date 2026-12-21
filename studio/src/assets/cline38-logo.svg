@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Left split half (CLine38) -->
+  <path
+    d="M12 34C12 29.5817 15.5817 26 20 26H46C50.4183 26 54 29.5817 54 34V68C54 72.4183 50.4183 76 46 76H39L32 89C30.8 91.2 28.1 92.1 25.8 91.1L16.5 87C14.1 85.9 12.8 83.2 13.5 80.7L14.5 76H20C15.5817 76 12 72.4183 12 68V34Z"
+    fill="var(--color-text, #f8fafc)"
+    fill-opacity="0.92"
+  />
+  <!-- Subtle key grid cutout feel on left half -->
+  <rect x="19" y="34" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="29.5" y="34" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="40" y="34" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="19" y="45" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="29.5" y="45" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="40" y="45" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="19" y="56" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="29.5" y="56" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="40" y="56" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+
+  <!-- Right split half (CLine38 + integrated trackball) -->
+  <path
+    d="M66 34C66 29.5817 69.5817 26 74 26H100C104.418 26 108 29.5817 108 34V68C108 72.4183 104.418 76 100 76H105.5L106.5 80.7C107.2 83.2 105.9 85.9 103.5 87L94.2 91.1C91.9 92.1 89.2 91.2 88 89L81 76H74C69.5817 76 66 72.4183 66 68V34Z"
+    fill="var(--color-text, #f8fafc)"
+    fill-opacity="0.92"
+  />
+  <rect x="73" y="34" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="83.5" y="34" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="94" y="34" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="94" y="45" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+  <rect x="94" y="56" width="7" height="7" rx="1.8" fill="var(--color-bg, #0f172a)" fill-opacity="0.32" />
+
+  <!-- Integrated Trackball Accent -->
+  <circle cx="80" cy="56" r="11" fill="var(--color-bg, #0f172a)" />
+  <circle cx="80" cy="56" r="8.5" fill="var(--color-electric, #38bdf8)" />
+  <circle cx="77.2" cy="53.2" r="2.6" fill="#ffffff" fill-opacity="0.65" />
+
+  <!-- Split link accent bar -->
+  <rect x="57" y="49" width="6" height="4" rx="2" fill="var(--color-electric, #38bdf8)" />
+</svg>

@@ -12,6 +12,7 @@ import App from "../App";
 import { DEVELOPER_GUIDE_PATH } from "../content/developerGuide";
 import { OAUTH_CALLBACK_PATH } from "../lib/abyss/abyssOAuth";
 import { RELEASE_NOTES_PATH } from "../pages/ReleaseNotesPage";
+import { SITE_URL } from "../lib/seo";
 
 // The standalone pages are rendered by App directly; stub them so these tests
 // stay about routing rather than page internals.
@@ -99,7 +100,7 @@ describe("App routing", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/"));
     expect(
       document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href,
-    ).toBe("https://studio.dya.cormoran.works/");
+    ).toBe(`${SITE_URL}/`);
   });
 });
 
@@ -109,7 +110,7 @@ it("keeps metadata aligned with SPA navigation, history notifications, and unkno
   const guideTitle = document.title;
   expect(
     document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href,
-  ).toBe("https://studio.dya.cormoran.works/developer-guide/modules/keymap");
+  ).toBe(`${SITE_URL}/developer-guide/modules/keymap`);
   act(() => {
     window.history.pushState(null, "", "/release-notes#2026.09.20.0");
     window.dispatchEvent(new PopStateEvent("popstate"));
@@ -128,6 +129,6 @@ it("keeps metadata aligned with SPA navigation, history notifications, and unkno
   await waitFor(() =>
     expect(
       document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href,
-    ).toBe("https://studio.dya.cormoran.works/"),
+    ).toBe(`${SITE_URL}/`),
   );
 });

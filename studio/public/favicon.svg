@@ -1,17 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
     <style>
-      polygon {
-        fill: #050000;
-      }
+      .half { fill: #0f172a; }
+      .cutout { fill: #ffffff; fill-opacity: 0.32; }
+      .well { fill: #f8fafc; }
+      .ball { fill: #0284c7; }
       @media (prefers-color-scheme: dark) {
-        polygon {
-          fill: white;
-	}
+        .half { fill: #f8fafc; }
+        .cutout { fill: #0f172a; fill-opacity: 0.35; }
+        .well { fill: #0f172a; }
+        .ball { fill: #38bdf8; }
       }
     </style>
   </defs>
-  <polygon points="166.52 47.77 166.35 47.48 155.6 47.48 188.27 103.53 100 187.2 11.73 103.53 44.39 47.48 33.64 47.48 .23 104.82 0 105.22 99.6 199.62 100 200 200 105.22 166.52 47.77"/>
-  <polygon points="84.76 88.93 84.76 68.68 83.46 66.41 74.08 66.41 74.08 66.41 72.8 66.41 75.28 70.7 75.28 86.89 70.22 95.65 58.61 95.65 58.61 56.95 83.95 56.95 98.72 82.53 85.68 105.12 96.34 105.12 124.15 56.95 141.96 56.95 141.96 81.67 130.84 81.65 139.64 66.41 128.98 66.41 106.63 105.12 117.29 105.12 125.92 90.17 141.96 90.17 141.96 105.12 150.86 105.12 150.86 47.48 118.96 47.48 104.05 73.3 89.14 47.48 49.14 47.48 49.14 105.12 75.42 105.12 84.76 88.93"/>
+  <path
+    class="half"
+    d="M12 34C12 29.5817 15.5817 26 20 26H46C50.4183 26 54 29.5817 54 34V68C54 72.4183 50.4183 76 46 76H39L32 89C30.8 91.2 28.1 92.1 25.8 91.1L16.5 87C14.1 85.9 12.8 83.2 13.5 80.7L14.5 76H20C15.5817 76 12 72.4183 12 68V34Z"
+  />
+  <rect class="cutout" x="19" y="34" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="29.5" y="34" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="40" y="34" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="19" y="45" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="29.5" y="45" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="40" y="45" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="19" y="56" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="29.5" y="56" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="40" y="56" width="7" height="7" rx="1.8" />
+
+  <path
+    class="half"
+    d="M66 34C66 29.5817 69.5817 26 74 26H100C104.418 26 108 29.5817 108 34V68C108 72.4183 104.418 76 100 76H105.5L106.5 80.7C107.2 83.2 105.9 85.9 103.5 87L94.2 91.1C91.9 92.1 89.2 91.2 88 89L81 76H74C69.5817 76 66 72.4183 66 68V34Z"
+  />
+  <rect class="cutout" x="73" y="34" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="83.5" y="34" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="94" y="34" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="94" y="45" width="7" height="7" rx="1.8" />
+  <rect class="cutout" x="94" y="56" width="7" height="7" rx="1.8" />
+
+  <circle class="well" cx="80" cy="56" r="11" />
+  <circle class="ball" cx="80" cy="56" r="8.5" />
+  <circle cx="77.2" cy="53.2" r="2.6" fill="#ffffff" fill-opacity="0.7" />
+  <rect class="ball" x="57" y="49" width="6" height="4" rx="2" />
 </svg>
