@@ -1,0 +1,397 @@
+syntax = "proto3";
+
+package zmk.runtime_input_processor;
+
+enum WriteMode {
+    WRITE_MODE_PERSIST = 0;   // Update the saved value and write it to flash (default)
+    WRITE_MODE_MEMORY = 1;    // Update the saved value in RAM only (lost on reboot)
+    WRITE_MODE_TEMPORARY = 2; // Apply to the live value only (not part of the saved value)
+}
+
+// Axis snap mode enum
+enum AxisSnapMode {
+    AXIS_SNAP_MODE_NONE = 0;  // No snapping
+    AXIS_SNAP_MODE_X = 1;     // Snap to X axis
+    AXIS_SNAP_MODE_Y = 2;     // Snap to Y axis
+}
+
+// Information about a single input processor
+message ProcessorInfo {
+    // Processor ID (index in array)
+    uint32 id = 1;
+    // Processor name (max 16 characters, short for BLE efficiency)
+    string name = 2;
+    // Current scale multiplier (for speed adjustment)
+    uint32 scale_multiplier = 3;
+    // Current scale divisor (for speed adjustment)
+    uint32 scale_divisor = 4;
+    // Current rotation in degrees
+    int32 rotation_degrees = 5;
+    // Temporary layer settings
+    bool temp_layer_enabled = 6;
+    uint32 temp_layer_layer = 7;
+    uint32 temp_layer_activation_delay_ms = 8;
+    uint32 temp_layer_deactivation_delay_ms = 9;
+    // Active layers bitmask (0 = all layers)
+    uint32 active_layers = 10;
+    // Axis snap settings
+    AxisSnapMode axis_snap_mode = 11;  // Snap mode
+    uint32 axis_snap_threshold = 12;  // Threshold for unsnapping
+    uint32 axis_snap_timeout_ms = 13;  // Time window for threshold check (ms)    
+    // Code mapping features
+    bool xy_to_scroll_enabled = 14;  // Map X/Y to horizontal/vertical scroll
+    bool xy_swap_enabled = 15;  // Swap X and Y axes
+    // Axis invert settings
+    bool x_invert = 16;  // Whether to invert X axis
+    bool y_invert = 17;  // Whether to invert Y axis
+
+    optional uint32 inertia_interval_ms = 18;
+    optional uint32 inertia_threshold = 19;
+    optional uint32 inertia_window_ms = 20;
+    optional uint32 inertia_decay_percent = 21;
+    reserved 22, 23;
+    optional bool inertia_notifications_enabled = 24;
+    optional bool inertia_active = 25;
+    optional uint32 inertia_fast_threshold = 26;
+    optional uint32 inertia_fast_output_percent = 27;
+    optional bool inertia_enabled = 28;
+    optional uint32 inertia_normal_max_output = 29; // 0 means unlimited; fast stage ignores it
+}
+
+// Information about a keyboard layer
+message LayerInfo {
+    // Layer ID (index)
+    uint32 id = 1;
+    // Layer display name
+    string name = 2;
+}
+
+// Request to list all available input processors
+message ListProcessorsRequest {}
+
+message ListProcessorsResponse {}
+
+// Request to get settings for a specific processor
+message GetProcessorRequest {
+    uint32 id = 1;
+}
+
+message GetProcessorResponse {
+    ProcessorInfo processor = 1;
+}
+
+// Request to update scale multiplier
+message SetScaleMultiplierRequest {
+    uint32 id = 1;
+    uint32 value = 2;
+}
+
+message SetScaleMultiplierResponse {}
+
+// Request to update scale divisor
+message SetScaleDivisorRequest {
+    uint32 id = 1;
+    uint32 value = 2;
+}
+
+message SetScaleDivisorResponse {}
+
+// Request to update rotation settings
+message SetRotationRequest {
+    uint32 id = 1;
+    int32 value = 2;
+}
+
+message SetRotationResponse {}
+
+// Request to reset input processor
+message ResetProcessorRequest {
+    uint32 id = 1;
+}
+
+message ResetProcessorResponse {}
+
+// Request to set temp layer enabled
+message SetTempLayerEnabledRequest {
+    uint32 id = 1;
+    bool enabled = 2;
+}
+
+message SetTempLayerEnabledResponse {}
+
+// Request to set temp layer layer
+message SetTempLayerLayerRequest {
+    uint32 id = 1;
+    uint32 layer = 2;
+}
+
+message SetTempLayerLayerResponse {}
+
+// Request to set temp layer activation delay
+message SetTempLayerActivationDelayRequest {
+    uint32 id = 1;
+    uint32 activation_delay_ms = 2;
+}
+
+message SetTempLayerActivationDelayResponse {}
+
+// Request to set temp layer deactivation delay
+message SetTempLayerDeactivationDelayRequest {
+    uint32 id = 1;
+    uint32 deactivation_delay_ms = 2;
+}
+
+message SetTempLayerDeactivationDelayResponse {}
+
+// Request to set active layers for a processor
+message SetActiveLayersRequest {
+    uint32 id = 1;
+    uint32 layers = 2;  // Bitmask of layers where processor is active (0 = all)
+}
+
+message SetActiveLayersResponse {}
+
+// Request to set axis snap mode
+message SetAxisSnapModeRequest {
+    uint32 id = 1;
+    AxisSnapMode mode = 2;
+}
+
+message SetAxisSnapModeResponse {}
+
+// Request to set axis snap threshold
+message SetAxisSnapThresholdRequest {
+    uint32 id = 1;
+    uint32 threshold = 2;
+}
+
+message SetAxisSnapThresholdResponse {}
+
+// Request to set axis snap timeout
+message SetAxisSnapTimeoutRequest {
+    uint32 id = 1;
+    uint32 timeout_ms = 2;
+}
+
+message SetAxisSnapTimeoutResponse {}
+
+// Request to set X axis inversion
+message SetXInvertRequest {
+    uint32 id = 1;
+    bool invert = 2;
+}
+
+message SetXInvertResponse {}
+
+// Request to set Y axis inversion
+message SetYInvertRequest {
+    uint32 id = 1;
+    bool invert = 2;
+}
+
+message SetYInvertResponse {}
+
+// Request to set XY-to-scroll mapping
+message SetXyToScrollEnabledRequest {
+    uint32 id = 1;
+    bool enabled = 2;
+}
+
+message SetXyToScrollEnabledResponse {}
+
+// Request to set XY-swap mapping
+message SetXySwapEnabledRequest {
+    uint32 id = 1;
+    bool enabled = 2;
+}
+
+message SetXySwapEnabledResponse {}
+
+// Request to get layer information
+message GetLayerInfoRequest {}
+
+message GetLayerInfoResponse {
+    repeated LayerInfo layers = 1;
+}
+
+// Main request message
+message Request {
+    oneof request_type {
+        ListProcessorsRequest list_processors = 1;
+        GetProcessorRequest get_processor = 2;
+        SetScaleMultiplierRequest set_scale_multiplier = 3;
+        SetScaleDivisorRequest set_scale_divisor = 4;
+        SetRotationRequest set_rotation = 5;
+        ResetProcessorRequest reset_processor = 6;
+        SetTempLayerEnabledRequest set_temp_layer_enabled = 7;
+        SetTempLayerLayerRequest set_temp_layer_layer = 8;
+        SetTempLayerActivationDelayRequest set_temp_layer_activation_delay = 9;
+        SetTempLayerDeactivationDelayRequest set_temp_layer_deactivation_delay = 10;
+        SetActiveLayersRequest set_active_layers = 11;
+        GetLayerInfoRequest get_layer_info = 12;
+        SetAxisSnapModeRequest set_axis_snap_mode = 13;
+        SetAxisSnapThresholdRequest set_axis_snap_threshold = 14;
+        SetAxisSnapTimeoutRequest set_axis_snap_timeout = 15;        
+        SetXyToScrollEnabledRequest set_xy_to_scroll_enabled = 16;
+        SetXySwapEnabledRequest set_xy_swap_enabled = 17;
+        SetXInvertRequest set_x_invert = 18;
+        SetYInvertRequest set_y_invert = 19;
+        SetInertiaIntervalRequest set_inertia_interval = 23;
+        SetInertiaThresholdRequest set_inertia_threshold = 24;
+        SetInertiaWindowRequest set_inertia_window = 25;
+        SetInertiaDecayRequest set_inertia_decay = 26;
+        SetInertiaNotificationsRequest set_inertia_notifications = 29;
+        SetInertiaFastThresholdRequest set_inertia_fast_threshold = 30;
+        SetInertiaFastOutputPercentRequest set_inertia_fast_output_percent = 31;
+        SetInertiaEnabledRequest set_inertia_enabled = 32;
+        SetInertiaNormalMaxOutputRequest set_inertia_normal_max_output = 33;
+    }
+}
+
+// Error response
+message ErrorResponse {
+    string message = 1;
+}
+
+// Main response message
+message Response {
+    oneof response_type {
+        ErrorResponse error = 1;
+        ListProcessorsResponse list_processors = 2;
+        GetProcessorResponse get_processor = 3;
+        SetScaleMultiplierResponse set_scale_multiplier = 4;
+        SetScaleDivisorResponse set_scale_divisor = 5;
+        SetRotationResponse set_rotation = 6;
+        ResetProcessorResponse reset_processor = 7;
+        SetTempLayerEnabledResponse set_temp_layer_enabled = 8;
+        SetTempLayerLayerResponse set_temp_layer_layer = 9;
+        SetTempLayerActivationDelayResponse set_temp_layer_activation_delay = 10;
+        SetTempLayerDeactivationDelayResponse set_temp_layer_deactivation_delay = 11;
+        SetActiveLayersResponse set_active_layers = 12;
+        GetLayerInfoResponse get_layer_info = 13;
+        SetAxisSnapModeResponse set_axis_snap_mode = 14;
+        SetAxisSnapThresholdResponse set_axis_snap_threshold = 15;
+        SetAxisSnapTimeoutResponse set_axis_snap_timeout = 16;        
+        SetXyToScrollEnabledResponse set_xy_to_scroll_enabled = 17;
+        SetXySwapEnabledResponse set_xy_swap_enabled = 18;
+        SetXInvertResponse set_x_invert = 19;
+        SetYInvertResponse set_y_invert = 20;
+        SetInertiaIntervalResponse set_inertia_interval = 24;
+        SetInertiaThresholdResponse set_inertia_threshold = 25;
+        SetInertiaWindowResponse set_inertia_window = 26;
+        SetInertiaDecayResponse set_inertia_decay = 27;
+        SetInertiaNotificationsResponse set_inertia_notifications = 30;
+        SetInertiaFastThresholdResponse set_inertia_fast_threshold = 31;
+        SetInertiaFastOutputPercentResponse set_inertia_fast_output_percent = 32;
+        SetInertiaEnabledResponse set_inertia_enabled = 33;
+        SetInertiaNormalMaxOutputResponse set_inertia_normal_max_output = 34;
+    }
+}
+
+// Notification when processor settings change
+message ProcessorChangedNotification {
+    ProcessorInfo processor = 1;
+}
+
+// Notification wrapper
+message Notification {
+    oneof notification_type {
+        ProcessorChangedNotification processor_changed = 1;
+        InertiaStateChangedNotification inertia_state_changed = 2;
+        InertiaFastInputChangedNotification inertia_fast_input_changed = 3;
+    }
+}
+
+message SetInertiaIntervalRequest {
+    uint32 id = 1;            // ID of the input processor to update
+    uint32 interval_ms = 2;   // Time window and inertia output interval
+    WriteMode write_mode = 3; // Where to store the value (default: persist)
+}
+
+message SetInertiaIntervalResponse {
+    // Empty - use notification to report changes
+}
+
+message SetInertiaThresholdRequest {
+    uint32 id = 1;            // ID of the input processor to update
+    uint32 threshold = 2;     // Must be greater than zero
+    WriteMode write_mode = 3; // Where to store the value (default: persist)
+}
+
+message SetInertiaThresholdResponse {
+    // Empty - use notification to report changes
+}
+
+message SetInertiaEnabledRequest {
+    uint32 id = 1;
+    bool enabled = 2;
+    WriteMode write_mode = 3;
+}
+
+message SetInertiaEnabledResponse {}
+
+message SetInertiaWindowRequest {
+    uint32 id = 1;            // ID of the input processor to update
+    uint32 window_ms = 2;     // Input measurement window
+    WriteMode write_mode = 3; // Where to store the value (default: persist)
+}
+
+message SetInertiaWindowResponse {
+    // Empty - use notification to report changes
+}
+
+message SetInertiaDecayRequest {
+    uint32 id = 1;            // ID of the input processor to update
+    uint32 decay_percent = 2; // Amount removed after each output interval (0-100)
+    WriteMode write_mode = 3; // Where to store the value (default: persist)
+}
+
+message SetInertiaDecayResponse {
+    // Empty - use notification to report changes
+}
+
+message SetInertiaNormalMaxOutputRequest {
+    uint32 id = 1;
+    uint32 max_output = 2; // 0 means unlimited
+    WriteMode write_mode = 3;
+}
+message SetInertiaNormalMaxOutputResponse {}
+
+message SetInertiaFastThresholdRequest {
+    uint32 id = 1;
+    uint32 threshold = 2;
+    WriteMode write_mode = 3;
+}
+message SetInertiaFastThresholdResponse {}
+
+message SetInertiaFastOutputPercentRequest {
+    uint32 id = 1;
+    uint32 percent = 2;
+    WriteMode write_mode = 3;
+}
+message SetInertiaFastOutputPercentResponse {}
+
+message SetInertiaNotificationsRequest {
+    uint32 id = 1;
+    bool enabled = 2;
+}
+message SetInertiaNotificationsResponse {}
+
+
+enum InertiaStopReason {
+    INERTIA_STOP_REASON_UNSPECIFIED = 0;
+    INERTIA_STOP_REASON_SETTLED = 1;
+    reserved 2;
+    INERTIA_STOP_REASON_REVERSE_INPUT = 3;
+    INERTIA_STOP_REASON_LAYER_INACTIVE = 4;
+    INERTIA_STOP_REASON_SETTINGS_CHANGED = 5;
+}
+message InertiaStateChangedNotification {
+    uint32 id = 1;
+    bool active = 2;
+    InertiaStopReason stop_reason = 3;
+}
+message InertiaFastInputChangedNotification {
+    uint32 id = 1;
+    bool fast_input = 2;
+}

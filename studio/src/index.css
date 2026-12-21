@@ -1,0 +1,820 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@import "tailwindcss";
+@import "./themes/pop.css";
+@import "./themes/neutral.css";
+@config "../tailwind.config.js";
+
+@layer base {
+  :root {
+    --binding-sheet-height: 45dvh;
+
+    /* Accent colors - same for both themes */
+    --color-electric: #00d4ff;
+    --color-neon: #00ffcc;
+    --color-cyber: #8b5cf6;
+    --color-warning: #f59e0b;
+
+    /* Dark theme colors (default) */
+    --color-bg: #0a0a0a;
+    --color-surface: #2a2a2a;
+    --color-surface-elevated: #363636;
+    --color-text: #ffffff;
+    --color-text-secondary: rgba(255, 255, 255, 0.7);
+    --color-text-muted: rgba(255, 255, 255, 0.6);
+    --color-border: rgba(255, 255, 255, 0.14);
+    --color-border-hover: rgba(255, 255, 255, 0.26);
+
+    /* Glass morphism */
+    --glass-bg: rgba(42, 42, 42, 0.9);
+    --glass-border: rgba(255, 255, 255, 0.14);
+
+    /* Scrollbar */
+    --scrollbar-size: 4px;
+    --scrollbar-track: #2a2a2a;
+    --scrollbar-thumb: #4a4a4a;
+    --scrollbar-thumb-hover: #5a5a5a;
+  }
+
+  /* Light theme */
+  :root.light {
+    --color-bg: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-elevated: #f1f5f9;
+    --color-text: #0f172a;
+    --color-text-secondary: #475569;
+    --color-text-muted: #64748b;
+    --color-border: rgba(15, 23, 42, 0.1);
+    --color-border-hover: rgba(15, 23, 42, 0.2);
+
+    /* Glass morphism - light */
+    --glass-bg: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(15, 23, 42, 0.1);
+
+    /* Scrollbar - light */
+    --scrollbar-track: #f1f5f9;
+    --scrollbar-thumb: #cbd5e1;
+    --scrollbar-thumb-hover: #94a3b8;
+
+    /* Adjusted accent colors for better contrast on light */
+    --color-electric: #007fa5;
+    --color-neon: #00866b;
+    --color-warning: #d97706;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-family:
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+/* Custom component styles */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border-radius: 0.75rem;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+:root.light .glass-card {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.glass-panel {
+  background: linear-gradient(
+    135deg,
+    var(--glass-bg) 0%,
+    rgba(var(--color-surface), 0.7) 100%
+  );
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.btn-electric {
+  position: relative;
+  padding: 0.5rem 1rem;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  color: var(--color-electric);
+  background: color-mix(in srgb, var(--color-electric) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-electric) 35%, transparent);
+  transition: all 0.3s ease-out;
+  cursor: pointer;
+}
+
+.app-header-brand {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translate(0, -50%);
+}
+
+.app-header-controls {
+  max-width: calc(100% - 3rem);
+}
+
+@media (min-width: 640px) {
+  .app-header-brand {
+    left: 1.5rem;
+  }
+
+  .app-header-controls {
+    max-width: calc(100% - 11rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-header-brand {
+    transition:
+      left 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .app-header-controls {
+    transition: max-width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .app-header[data-home="true"] .app-header-brand {
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .app-header[data-home="true"] .app-header-controls {
+    max-width: calc(50% - 5.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header-brand,
+  .app-header-controls {
+    transition: none;
+  }
+}
+
+.app-page {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+/* iOS zooms the visual viewport when a text-entry control smaller than 16px
+   receives focus. Keep compact desktop controls unchanged, but make every
+   text-entry surface large enough on phone and tablet viewports. */
+@media (max-width: 1023px) {
+  :where(
+    input:not([type]),
+    input[type="text"],
+    input[type="search"],
+    input[type="email"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="month"],
+    input[type="week"],
+    select,
+    textarea
+  ) {
+    font-size: 16px;
+  }
+}
+
+/* A phone in landscape can leave too little height between the app header and
+   tab bar for a useful nested page scroller. In that one viewport class, let
+   the document own vertical scrolling so the header can move out of the way.
+   Normal-height mobile and desktop layouts keep their fixed shell and page
+   scroll positions. */
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .app-connected-shell,
+  .app-layout {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .app-main {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+
+  .app-tabs,
+  .app-tab-panel,
+  .app-page-transition,
+  .app-page {
+    height: auto;
+  }
+
+  .app-tab-panels {
+    flex: none;
+    overflow: visible;
+  }
+
+  .app-page {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+}
+
+/* The retained Keymap page owns the sheet marker; it is false off-tab and
+   after close/disconnect. Reserve real layout space rather than covering the
+   bottom of the page with a floating panel. */
+@media (max-width: 639px) {
+  .app-connected-shell:has(.keymap-page[data-mobile-sheet-open="true"]) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-layout:has(.keymap-page[data-mobile-sheet-open="true"]) {
+    height: calc(100dvh - var(--binding-sheet-height));
+    min-height: 0;
+  }
+
+  .app-layout:has(.keymap-page[data-mobile-sheet-open="true"]) .app-header,
+  .app-layout:has(.keymap-page[data-mobile-sheet-open="true"]) .app-tab-list {
+    display: none;
+  }
+
+  .app-layout:has(.keymap-page[data-mobile-sheet-open="true"]) .app-main,
+  .app-layout:has(.keymap-page[data-mobile-sheet-open="true"]) .app-tab-panels {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-layout:has(.keymap-page[data-mobile-sheet-open="true"])
+    :is(.app-tabs, .app-tab-panel, .app-page-transition) {
+    height: 100%;
+  }
+
+  .keymap-page[data-mobile-sheet-open="true"] {
+    height: 100%;
+    padding: 0.5rem;
+    overflow-y: auto;
+  }
+
+  .keymap-page[data-mobile-sheet-open="true"] .keymap-before-layers {
+    display: none;
+  }
+
+  .keymap-page[data-mobile-sheet-open="true"] .keymap-layer-toolbar {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.btn-electric:not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-electric) 20%, transparent);
+  border-color: var(--color-electric);
+}
+
+.btn-electric:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.btn-electric:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-neon {
+  position: relative;
+  padding: 0.5rem 1rem;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  color: var(--color-neon);
+  background: color-mix(in srgb, var(--color-neon) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-neon) 35%, transparent);
+  transition: all 0.3s ease-out;
+  cursor: pointer;
+}
+
+.btn-neon:not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-neon) 20%, transparent);
+  border-color: var(--color-neon);
+}
+
+.btn-neon:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.btn-ghost {
+  padding: 0.5rem 1rem;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  transition: all 0.2s ease-out;
+  cursor: pointer;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--color-text);
+  background: var(--color-border);
+}
+
+.btn-ghost:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.btn-neon:disabled,
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 639px) {
+  .page-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    row-gap: 0.5rem;
+  }
+
+  .page-header:has(.page-header-actions) {
+    justify-content: flex-end;
+  }
+
+  .page-header:has(.page-header-actions) > :first-child {
+    margin-right: auto;
+  }
+
+  .page-header-description {
+    display: none;
+  }
+
+  .page-header-actions {
+    display: contents;
+  }
+
+  .page-header-secondary-action {
+    order: 1;
+  }
+
+  .page-header-selector {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .responsive-action {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.625rem;
+    justify-content: center;
+  }
+}
+
+:is(button, a, input, select, textarea, [role="switch"]):focus-visible {
+  outline: 2px solid var(--color-electric);
+  outline-offset: 2px;
+}
+
+.status-indicator {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+}
+
+.status-indicator.connected {
+  background: var(--color-neon);
+  box-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+  animation: pulse-status 2s ease-in-out infinite;
+}
+
+:root.light .status-indicator.connected {
+  box-shadow: 0 0 10px rgba(0, 184, 148, 0.4);
+}
+
+.status-indicator.disconnected {
+  background: var(--color-text-muted);
+}
+
+.status-indicator.error {
+  background: #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+.tab-trigger {
+  position: relative;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition: color 0.2s;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.tab-trigger:hover {
+  color: var(--color-text-secondary);
+}
+
+.tab-trigger:focus {
+  outline: none;
+}
+
+.tab-trigger[data-state="active"] {
+  color: var(--color-electric);
+}
+
+.tab-trigger[data-state="active"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 2px;
+  background: var(--color-electric);
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+}
+
+:root.light .tab-trigger[data-state="active"]::after {
+  box-shadow: 0 0 8px rgba(0, 153, 204, 0.3);
+}
+
+.input-field {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  transition: all 0.2s;
+}
+
+.input-field::placeholder {
+  color: var(--color-text-muted);
+}
+
+/*
+ * Styled <select>: hides the native arrow and draws a chevron that is
+ * always vertically centered and right-aligned, with padding reserved
+ * so option text never overlaps it.
+ */
+.select-field {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  transition: all 0.2s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+}
+
+:root.light .select-field {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E");
+}
+
+.select-field:focus {
+  outline: none;
+  border-color: rgba(0, 212, 255, 0.5);
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+:root.light .select-field:focus {
+  border-color: rgba(0, 153, 204, 0.5);
+  box-shadow: 0 0 10px rgba(0, 153, 204, 0.15);
+}
+
+.select-field:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: rgba(0, 212, 255, 0.5);
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+:root.light .input-field:focus {
+  border-color: rgba(0, 153, 204, 0.5);
+  box-shadow: 0 0 10px rgba(0, 153, 204, 0.15);
+}
+
+.data-card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.data-card-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.data-card-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Utility classes */
+.text-glow-electric {
+  text-shadow:
+    0 0 10px rgba(0, 212, 255, 0.5),
+    0 0 20px rgba(0, 212, 255, 0.3);
+}
+
+:root.light .text-glow-electric {
+  text-shadow:
+    0 0 10px rgba(0, 153, 204, 0.3),
+    0 0 20px rgba(0, 153, 204, 0.15);
+}
+
+.text-glow-neon {
+  text-shadow:
+    0 0 10px rgba(0, 255, 204, 0.5),
+    0 0 20px rgba(0, 255, 204, 0.3);
+}
+
+:root.light .text-glow-neon {
+  text-shadow:
+    0 0 10px rgba(0, 184, 148, 0.3),
+    0 0 20px rgba(0, 184, 148, 0.15);
+}
+
+.bg-gradient-dark {
+  background: linear-gradient(
+    180deg,
+    var(--color-bg) 0%,
+    var(--color-surface) 100%
+  );
+}
+
+.bg-gradient-cyber {
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.1) 0%,
+    rgba(0, 212, 255, 0.1) 100%
+  );
+}
+
+:root.light .bg-gradient-cyber {
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.05) 0%,
+    rgba(0, 153, 204, 0.05) 100%
+  );
+}
+
+.border-glow-electric {
+  border-color: rgba(0, 212, 255, 0.3);
+  box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.1);
+}
+
+:root.light .border-glow-electric {
+  border-color: rgba(0, 153, 204, 0.3);
+  box-shadow: inset 0 0 20px rgba(0, 153, 204, 0.05);
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+  border-color: var(--color-border-hover);
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+/* Warning banner — readable in both dark and light themes */
+.warning-banner {
+  border-color: rgba(245, 158, 11, 0.4);
+  background-color: rgba(245, 158, 11, 0.12);
+  color: #fde68a; /* amber-200 */
+}
+
+:root.light .warning-banner {
+  border-color: rgba(180, 120, 10, 0.5);
+  background-color: rgba(245, 158, 11, 0.08);
+  color: #78350f; /* amber-900 */
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Status pulse animation */
+@keyframes pulse-status {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* JSON diff viewer (react-diff-view)
+   The library ships a light-only stylesheet, so the palette is re-pointed at
+   the app's theme tokens. Without this the diff is unreadable in dark mode. */
+.abyss-diff .diff {
+  background: transparent;
+  color: var(--color-text);
+  font-size: 11px;
+}
+
+.abyss-diff .diff-gutter,
+.abyss-diff .diff-code {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.abyss-diff .diff-gutter {
+  color: var(--color-text-muted);
+}
+
+.abyss-diff .diff-code-insert,
+.abyss-diff .diff-gutter-insert {
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.abyss-diff .diff-code-delete,
+.abyss-diff .diff-gutter-delete {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+/* Character-level highlight inside a changed line. */
+.abyss-diff .diff-code-insert ins {
+  background: rgba(34, 197, 94, 0.3);
+  text-decoration: none;
+}
+
+.abyss-diff .diff-code-delete del {
+  background: rgba(239, 68, 68, 0.3);
+  text-decoration: none;
+}
+
+.abyss-diff .diff-hunk-header {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+/* JSON diff viewer on small screens.
+   The library's gutters are sized for a desktop code review: two line-number
+   columns cost 98px of a 373px phone, a quarter of the width, to show numbers
+   nobody reads on a phone. Narrow them and let the code have the space. */
+@media (max-width: 767px) {
+  .abyss-diff .diff-gutter {
+    min-width: 0;
+    width: 1.6rem;
+    padding: 0 0.25rem;
+    font-size: 9px;
+  }
+
+  /* The width actually comes from the table's <col>, which wins over the cell
+     in table layout — narrowing the <td> alone changed nothing. Two 49px
+     columns become two 24px ones, handing ~50px back to the code. */
+  .abyss-diff .diff-gutter-col {
+    width: 1.5rem;
+  }
+
+  .abyss-diff .diff-code {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+}
+
+/* Full-bleed diff sheet on phones.
+   `.glass-card` is plain CSS rather than a Tailwind utility, so it wins over
+   `rounded-none`/`border-0` on the same element — the sheet kept a 12px radius
+   and a 1px border while covering the whole screen, leaving the page showing
+   through at the corners. */
+@media (max-width: 767px) {
+  .diff-sheet {
+    border-radius: 0;
+    border-width: 0;
+  }
+}
+
+/* Keep adjacent combo keys distinct without moving their physical positions. */
+.combo-position-preview .physical-key-position {
+  padding: 2px;
+}
+
+/* Product images stay the focus; keep the horizontal scroll affordance quiet. */
+.home-product-gallery {
+  padding-bottom: 4px;
+}
+
+.home-product-gallery::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root,
+  :root * {
+    scrollbar-width: thin;
+  }
+
+  .home-product-gallery {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  .home-product-gallery:hover {
+    scrollbar-color: var(--scrollbar-thumb-hover) transparent;
+  }
+}
