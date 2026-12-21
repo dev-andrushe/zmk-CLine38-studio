@@ -3,6 +3,14 @@ import {
   Request as TapDanceRequest,
   Response as TapDanceResponse,
 } from "../../proto/cormoran/runtime_tapdance/runtime_tapdance";
+import {
+  GestureActionHandler,
+  GESTURE_ACTION_IDENTIFIER,
+} from "./demo-gesture-action";
+import {
+  Request as GestureActionRequest,
+  Response as GestureActionResponse,
+} from "../../proto/jpttm/gesture_action/gesture_action";
 /**
  * Demo RPC Transport
  *
@@ -246,6 +254,7 @@ class Keyboard {
   private runtimeInputProcessorHandler = new RuntimeInputProcessorHandler();
   private runtimeSensorRotateHandler = new RuntimeSensorRotateHandler();
   private runtimeTapDanceHandler = new RuntimeTapDanceHandler();
+  private gestureActionHandler = new GestureActionHandler();
   private runtimeComboHandler = new RuntimeComboHandler();
   private runtimeMacroHandler: RuntimeMacroHandler;
   private physicalLayoutsHandler = new PhysicalLayoutsHandler();
@@ -272,6 +281,7 @@ class Keyboard {
   private readonly DEFAULT_LAYER_SUBSYSTEM_INDEX = 14;
   private readonly FAST_KEYMAP_SUBSYSTEM_INDEX = 15;
   private readonly SETTING_EXPOSE_SUBSYSTEM_INDEX = 16;
+  private readonly GESTURE_ACTION_SUBSYSTEM_INDEX = 18;
 
   constructor() {
     this.customSettingsHandler = new CustomSettingsHandler(
@@ -287,6 +297,11 @@ class Keyboard {
 
   private customSubsystems = [
     { index: 17, identifier: "cormoran__runtime_tapdance", uiUrl: [] },
+    {
+      index: this.GESTURE_ACTION_SUBSYSTEM_INDEX,
+      identifier: GESTURE_ACTION_IDENTIFIER,
+      uiUrl: [],
+    },
     {
       index: this.BLE_SUBSYSTEM_INDEX,
       identifier: BLE_MANAGEMENT_IDENTIFIER,
@@ -663,6 +678,14 @@ class Keyboard {
         responseData = TapDanceResponse.encode(
           this.runtimeTapDanceHandler.process(TapDanceRequest.decode(data)),
         ).finish();
+      } else if (subsystemIndex === this.GESTURE_ACTION_SUBSYSTEM_INDEX) {
+        try {
+          const gestureReq = GestureActionRequest.decode(data);
+          const gestureResp = this.gestureActionHandler.process(gestureReq);
+          responseData = GestureActionResponse.encode(gestureResp).finish();
+        } catch (e) {
+          console.error("Gesture Action subsystem error:", e);
+        }
       } else if (subsystemIndex === this.RUNTIME_MACRO_SUBSYSTEM_INDEX) {
         // Runtime Macro
         try {

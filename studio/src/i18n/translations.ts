@@ -9,6 +9,47 @@ export const languageLabels: Record<Language, string> = {
 };
 
 const ja: Record<string, string> = {
+  Gestures: "ジェスチャー",
+  "Configure Korokoro Kit trackball gestures, layer assignments, and presets":
+    "ころころKitのトラックボールジェスチャー、対象レイヤー、プリセットを設定します",
+  "Shortcut OS": "ショートカット OS",
+  "Gestures: Not supported": "ジェスチャー: 未対応",
+  "The connected keyboard firmware does not expose the gesture action subsystem (jpttm__gesture_action).":
+    "接続中のキーボードファームウェアはジェスチャーアクション機能（jpttm__gesture_action）に対応していません。",
+  "Could not load slot names:": "スロット名を取得できませんでした:",
+  "Gesture Presets": "ジェスチャープリセット",
+  "Apply a preset to slots 0–15 (groups 1–4). You can preview all bindings before saving.":
+    "スロット 0〜15（グループ 1〜4）にプリセットを一括適用します。保存前に全割り当てを確認できます。",
+  "Loading gestures...": "ジェスチャーを読み込み中...",
+  "No gesture slots reported by this keyboard.":
+    "このキーボードにはジェスチャースロットがありません。",
+  "Gesture groups": "ジェスチャーグループ",
+  "Group {{number}}": "グループ {{number}}",
+  Unassigned: "未割り当て",
+  "Assigned to Group {{number}}": "グループ {{number}} に割り当て済み",
+  "This group is currently unassigned and will not trigger on any layer.":
+    "このグループは現在どのレイヤーにも割り当てられていないため発動しません。",
+  "This firmware does not support changing gesture group layers at runtime.":
+    "このファームウェアは対象レイヤーの実行時変更に対応していません。",
+  "Direction Actions": "方向別アクション",
+  Left: "左",
+  Right: "右",
+  "Slot {{slot}}": "スロット {{slot}}",
+  "Not assigned": "未割り当て",
+  Custom: "カスタム",
+  Browser: "ブラウザ",
+  Window: "ウィンドウ",
+  Editing: "編集",
+  "Choose any ZMK behavior...": "任意の ZMK ビヘイビアを選択...",
+  "Saved gesture action.": "ジェスチャーアクションを保存しました。",
+  "Reset gesture action to default.":
+    "ジェスチャーアクションをデフォルトに戻しました。",
+  "Updated gesture group layers.": "グループの対象レイヤーを更新しました。",
+  "Apply preset: {{name}}": "プリセットを適用: {{name}}",
+  "Applied preset: {{name}}": "プリセットを適用しました: {{name}}",
+  "Apply preset": "プリセットを適用",
+  "The following gesture slots will be overwritten and saved to keyboard memory.":
+    "以下のジェスチャースロットが上書きされ、キーボードに保存されます。",
   "Not supported": "未対応",
   "Changes are applied to memory immediately, but are not saved permanently until you press Save.":
     "変更はすぐにメモリへ反映されますが、保存ボタンを押すまで永続化されません。",

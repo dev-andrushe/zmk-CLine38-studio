@@ -2,6 +2,7 @@ import { useAbyssSessionRenewal } from "./hooks/useAbyssSessionRenewal";
 import { useContext, useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  IconArrowsMove,
   IconHome,
   IconKeyboard,
   IconPlugConnected,
@@ -27,6 +28,7 @@ import { HomePage } from "./pages/HomePage";
 import { ConnectionPage } from "./pages/ConnectionPage";
 import { KeymapPage } from "./pages/KeymapPage";
 import { TrackballPage } from "./pages/TrackballPage";
+import { GestureActionsPage } from "./pages/GestureActionsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { CustomSubsystemsPage } from "./pages/CustomSubsystemsPage";
 import { TroubleshootingPage } from "./pages/TroubleshootingPage";
@@ -69,6 +71,12 @@ function getTabs(t: (key: string) => string): TabItem[] {
       label: t("Trackball"),
       icon: <IconPointer size={18} />,
       content: <TrackballPage />,
+    },
+    {
+      id: "gestures",
+      label: t("Gestures"),
+      icon: <IconArrowsMove size={18} />,
+      content: <GestureActionsPage />,
     },
     {
       id: "connection",
