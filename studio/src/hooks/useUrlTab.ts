@@ -1,4 +1,37 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { APP_BASE_PATH } from "../lib/viteEnv";
+
+export function stripBasePath(
+  pathname: string,
+  basePath = APP_BASE_PATH,
+): string {
+  const normalizedBase = basePath.replace(/\/+$/, "");
+  if (!normalizedBase) return pathname || "/";
+  if (pathname === normalizedBase || pathname === `${normalizedBase}/`) {
+    return "/";
+  }
+  if (pathname.startsWith(`${normalizedBase}/`)) {
+    return pathname.slice(normalizedBase.length);
+  }
+  return pathname || "/";
+}
+
+export function withBasePath(path: string, basePath = APP_BASE_PATH): string {
+  const normalizedBase = basePath.replace(/\/+$/, "");
+  const match = path.match(/^([^?#]*)(.*)$/);
+  const rawPath = match ? match[1] : path;
+  const suffix = match ? match[2] : "";
+  const normalizedPath = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
+  if (!normalizedBase) return `${normalizedPath}${suffix}`;
+  if (
+    normalizedPath === normalizedBase ||
+    normalizedPath.startsWith(`${normalizedBase}/`)
+  ) {
+    return `${normalizedPath}${suffix}`;
+  }
+  if (normalizedPath === "/") return `${normalizedBase}/${suffix}`;
+  return `${normalizedBase}${normalizedPath}${suffix}`;
+}
 
 export function tabIdFromPathname(pathname: string): string {
   const segment = pathname.replace(/^\/+/, "").split("/")[0];
@@ -15,9 +48,8 @@ function subscribeToNavigation(onChange: () => void) {
 }
 
 export function usePathname(): string {
-  return useSyncExternalStore(
-    subscribeToNavigation,
-    () => window.location.pathname,
+  return useSyncExternalStore(subscribeToNavigation, () =>
+    stripBasePath(window.location.pathname),
   );
 }
 
@@ -29,9 +61,9 @@ export function useUrlTab(): [string, (tabId: string) => void] {
   const tabId = tabIdFromPathname(usePathname());
 
   const navigate = useCallback((nextTabId: string) => {
-    const path = pathnameFromTabId(nextTabId);
-    if (window.location.pathname !== path) {
-      window.history.pushState(null, "", path);
+    const target = withBasePath(pathnameFromTabId(nextTabId));
+    if (window.location.pathname !== target) {
+      window.history.pushState(null, "", target);
     }
     // Keep route-level consumers (including page metadata) in sync.
     window.dispatchEvent(new PopStateEvent("popstate"));

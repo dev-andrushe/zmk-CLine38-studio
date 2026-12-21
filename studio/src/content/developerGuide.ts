@@ -5,6 +5,7 @@ import type {
 } from "../components/developerGuide/types";
 import { createElement } from "react";
 import type { Language } from "../i18n/translations";
+import { APP_BASE_PATH } from "../lib/viteEnv";
 
 /**
  * Static content for the keyboard-developer guide.
@@ -13,8 +14,7 @@ import type { Language } from "../i18n/translations";
  * under /developer-guide must render before a keyboard is connected.
  */
 
-export const developerGuideImageDirectory =
-  "/images/developer-guide/light-mode";
+export const developerGuideImageDirectory = `${APP_BASE_PATH}/images/developer-guide/light-mode`;
 export const DEVELOPER_GUIDE_PATH = "/developer-guide";
 
 export type DeveloperGuideRoute =

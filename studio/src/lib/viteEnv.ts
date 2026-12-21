@@ -55,3 +55,13 @@ export const ABYSS_CLIENT_ID: string =
  */
 export const ABYSS_BASE_URL: string =
   (import.meta.env.VITE_ABYSS_BASE_URL as string | undefined) || "";
+
+/**
+ * Normalized URL base path (e.g. `""` for `/` or `./`, `"/zmk-CLine38-studio"`
+ * for GitHub Pages subpath deployments).
+ */
+export const APP_BASE_PATH: string = (() => {
+  const raw = (import.meta.env.BASE_URL as string | undefined) || "/";
+  if (!raw.startsWith("/")) return "";
+  return raw.replace(/\/+$/, "");
+})();
